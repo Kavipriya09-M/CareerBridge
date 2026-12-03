@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full-screen Assessment Demo - CareerBridge</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #0d8b55;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #0d8b55;
+            text-align: center;
+        }
+        .demo-step {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #0d8b55;
+        }
+        button {
+            background: #0d8b55;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            display: inline-block;
+        }
+        button:hover {
+            background: #087044;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .demo-box {
+            background: #e9f7ef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .step-number {
+            display: inline-block;
+            background: #0d8b55;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .fullscreen-preview {
+            width: 100%;
+            height: 300px;
+            background: #333;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .fullscreen-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Full-screen Assessment Demo</h1>
+        
+        <div class="demo-step">
+            <h2><span class="step-number">1</span> Test Camera First</h2>
+            <button onclick="testCamera()" id="testCameraBtn">🎥 Test Camera</button>
+            <div class="fullscreen-preview" id="cameraPreview">
+                <div style="color: white; text-align: center; padding-top: 130px;">
+                    Camera preview will appear here
+                </div>
+            </div>
+            <div id="cameraStatus" class="status"></div>
+        </div>
+        
+        <div class="demo-step">
+            <h2><span class="step-number">2</span> Test Full-screen Mode</h2>
+            <button onclick="enterFullScreen()" id="fullscreenBtn">🖥️ Enter Full-screen</button>
+            <button onclick="exitFullScreen()" id="exitFullscreenBtn" style="display: none;">📱 Exit Full-screen</button>
+            <div id="fullscreenStatus" class="status">Full-screen status: <span id="fsStatusText">Not active</span></div>
+            
+            <div class="demo-box">
+                <h3>Full-screen Features:</h3>
+                <p>✅ Automatic full-screen when assessment starts</p>
+                <p>✅ ESC key prevention during assessment</p>
+                <p>✅ Auto-return if user tries to exit</p>
+                <p>✅ Timer starts automatically</p>
+                <p>✅ Camera monitoring continues</p>
+            </div>
+        </div>
+        
+        <div class="demo-step">
+            <h2><span class="step-number">3</span> Simulate Assessment Start</h2>
+            <button onclick="simulateAssessmentStart()" id="simulateBtn">🚀 Simulate Assessment Start</button>
+            
+            <div class="demo-box">
+                <h3>What happens when assessment starts:</h3>
+                <p>1. 3-second countdown before full-screen</p>
+                <p>2. Auto-enter full-screen mode</p>
+                <p>3. Assessment questions load</p>
+                <p>4. 30-minute timer starts</p>
+                <p>5. ESC key is blocked</p>
+                <p>6. Full-screen exit is prevented</p>
+                <p>7. Camera monitoring continues</p>
+            </div>
+            
+            <div id="assessmentStatus" class="status"></div>
+        </div>
+        
+        <div class="demo-step">
+            <h2><span class="step-number">4</span> Test the Real CareerBridge</h2>
+            <button onclick="window.open('student-assessment.html?taskId=test123', '_blank')">
+                Open Real Assessment Page
+            </button>
+            <p><small>After camera works, click "Start Assessment (Full-screen)"</small></p>
+            
+            <div class="demo-box">
+                <h3>Expected Flow:</h3>
+                <ol>
+                    <li>Open CareerBridge (http://localhost:5000)</li>
+                    <li>Login as student</li>
+                    <li>Go to "My Tasks" → Start Assessment</li>
+                    <li>Click "🎥 Check Camera" (allow permission)</li>
+                    <li>Check "I consent" checkbox</li>
+                    <li>Click "🚀 Start Assessment (Full-screen)"</li>
+                    <li>3-second countdown → Full-screen mode</li>
+                    <li>Assessment begins with timer</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testStream = null;
+        let isFullScreen = false;
+        let assessmentActive = false;
+        
+        function showStatus(elementId, message, type = '') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = 'status ' + type;
+        }
+        
+        async function testCamera() {
+            const btn = document.getElementById('testCameraBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Checking camera...';
+            
+            showStatus('cameraStatus', 'Requesting camera access...', 'warning');
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    },
+                    audio: false
+                });
+                
+                const preview = document.getElementById('cameraPreview');
+                preview.innerHTML = '';
+                const video = document.createElement('video');
+                video.autoplay = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.srcObject = stream;
+                video.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+                preview.appendChild(video);
+                
+                btn.disabled = false;
+                btn.textContent = '✅ Camera Working!';
+                showStatus('cameraStatus', '✅ Camera access granted! Ready for assessment.', 'success');
+                
+                testStream = stream;
+                
+            } catch (error) {
+                btn.disabled = false;
+                btn.textContent = '🎥 Test Camera';
+                
+                let errorMsg = `Camera error: ${error.name}`;
+                if (error.name === 'NotAllowedError') {
+                    errorMsg = '❌ Permission denied. Click "Test Camera" again and allow access.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMsg = '❌ No camera found. Please connect a camera.';
+                }
+                
+                showStatus('cameraStatus', errorMsg, 'error');
+            }
+        }
+        
+        function enterFullScreen() {
+            const element = document.documentElement;
+            
+            if (element.requestFullscreen) {
+                element.requestFullscreen();
+            } else if (element.mozRequestFullScreen) {
+                element.mozRequestFullScreen();
+            } else if (element.webkitRequestFullscreen) {
+                element.webkitRequestFullscreen();
+            } else if (element.msRequestFullscreen) {
+                element.msRequestFullscreen();
+            }
+            
+            document.getElementById('fullscreenBtn').style.display = 'none';
+            document.getElementById('exitFullscreenBtn').style.display = 'inline-block';
+            
+            // Update status
+            document.getElementById('fsStatusText').textContent = 'Active';
+            document.getElementById('fsStatusText').style.color = 'green';
+        }
+        
+        function exitFullScreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.mozCancelFullScreen) {
+                document.mozCancelFullScreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+            
+            document.getElementById('fullscreenBtn').style.display = 'inline-block';
+            document.getElementById('exitFullscreenBtn').style.display = 'none';
+            
+            // Update status
+            document.getElementById('fsStatusText').textContent = 'Not active';
+            document.getElementById('fsStatusText').style.color = 'red';
+        }
+        
+        function simulateAssessmentStart() {
+            if (assessmentActive) {
+                alert('Assessment simulation already running!');
+                return;
+            }
+            
+            showStatus('assessmentStatus', 'Starting assessment simulation...', 'warning');
+            assessmentActive = true;
+            
+            // Create overlay
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: #0d8b55;
+                color: white;
+                z-index: 9999;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                font-family: Arial, sans-serif;
+            `;
+            
+            overlay.innerHTML = `
+                <div style="font-size: 24px; margin-bottom: 20px; font-weight: bold;">🖥️ Switching to Full-screen Mode</div>
+                <div style="font-size: 48px; font-weight: bold; margin: 20px 0;" id="countdown">3</div>
+                <div>Assessment will begin in full-screen mode</div>
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; max-width: 600px; margin-top: 20px;">
+                    <h3 style="margin-bottom: 10px;">📋 Assessment Rules:</h3>
+                    <p style="text-align: left; margin: 5px 0;">• Stay in full-screen mode throughout</p>
+                    <p style="text-align: left; margin: 5px 0;">• Keep your face visible to camera</p>
+                    <p style="text-align: left; margin: 5px 0;">• Do not switch tabs or windows</p>
+                    <p style="text-align: left; margin: 5px 0;">• Timer will start automatically</p>
+                </div>
+            `;
+            
+            document.body.appendChild(overlay);
+            
+            // Countdown
+            let countdown = 3;
+            const countdownEl = document.getElementById('countdown');
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                countdownEl.textContent = countdown;
+                
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    
+                    // Enter full-screen
+                    enterFullScreen();
+                    
+                    // Remove overlay after delay
+                    setTimeout(() => {
+                        overlay.remove();
+                        
+                        // Show assessment interface
+                        const assessmentDiv = document.createElement('div');
+                        assessmentDiv.style.cssText = `
+                            position: fixed;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            background: white;
+                            color: #333;
+                            padding: 40px;
+                            overflow-y: auto;
+                            z-index: 9998;
+                        `;
+                        
+                        assessmentDiv.innerHTML = `
+                            <div style="max-width: 800px; margin: 0 auto;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid #0d8b55;">
+                                    <h1 style="color: #0d8b55;">📝 Assessment in Progress</h1>
+                                    <div style="background: #0d8b55; color: white; padding: 10px 20px; border-radius: 5px; font-weight: bold;">
+                                        ⏱️ Time: <span id="demoTimer">30:00</span>
+                                    </div>
+                                </div>
+                                
+                                <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                                    <div style="display: flex; gap: 20px;">
+                                        <div>🎥 Camera: <span style="color: green;">Connected</span></div>
+                                        <div>🖥️ Screen: <span style="color: green;">Full-screen</span></div>
+                                        <div>⚠️ Warnings: <span>0</span></div>
+                                    </div>
+                                </div>
+                                
+                                <div style="background: white; border: 1px solid #dfebe4; border-radius: 10px; padding: 20px; margin-bottom: 15px;">
+                                    <h3>Question 1: What is the output of console.log(typeof null)?</h3>
+                                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                            <input type="radio" name="q1"> "null"
+                                        </label>
+                                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                            <input type="radio" name="q1"> "object"
+                                        </label>
+                                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                            <input type="radio" name="q1"> "undefined"
+                                        </label>
+                                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                            <input type="radio" name="q1"> "string"
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div style="text-align: center; margin-top: 30px;">
+                                    <button onclick="submitDemoAssessment()" style="
+                                        background: #0d8b55;
+                                        color: white;
+                                        border: none;
+                                        padding: 15px 40px;
+                                        border-radius: 5px;
+                                        font-size: 16px;
+                                        cursor: pointer;
+                                    ">
+                                        Submit Assessment
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        
+                        document.body.appendChild(assessmentDiv);
+                        
+                        // Start timer
+                        startDemoTimer();
+                        
+                        // Show success message
+                        showStatus('assessmentStatus', '✅ Assessment simulation started! Full-screen mode active.', 'success');
+                        
+                        // Prevent ESC key
+                        document.addEventListener('keydown', function(e) {
+                            if (e.key === 'Escape') {
+                                e.preventDefault();
+                                alert('Full-screen mode is required for assessment. Press ALT + F4 to exit.');
+                            }
+                        });
+                        
+                    }, 500);
+                }
+            }, 1000);
+        }
+        
+        function startDemoTimer() {
+            let seconds = 1800; // 30 minutes
+            const timerEl = document.getElementById('demoTimer');
+            
+            const timerInterval = setInterval(() => {
+                seconds--;
+                const minutes = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                if (timerEl) {
+                    timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                }
+                
+                if (seconds <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Time is up!');
+                }
+            }, 1000);
+            
+            window.demoTimerInterval = timerInterval;
+        }
+        
+        function submitDemoAssessment() {
+            clearInterval(window.demoTimerInterval);
+            exitFullScreen();
+            
+            // Remove assessment interface
+            const assessmentDiv = document.querySelector('div[style*="position: fixed"][style*="background: white"]');
+            if (assessmentDiv) assessmentDiv.remove();
+            
+            // Show success message
+            const successOverlay = document.createElement('div');
+            successOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: #0d8b55;
+                color: white;
+                z-index: 9999;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+            `;
+            
+            successOverlay.innerHTML = `
+                <div style="font-size: 48px; margin-bottom: 20px;">✅</div>
+                <div style="font-size: 24px; font-weight: bold; margin-bottom: 20px;">Assessment Submitted Successfully!</div>
+                <div style="margin: 20px 0; font-size: 18px;">
+                    Time taken: 29:45<br>
+                    Warnings: 0
+                </div>
+                <button onclick="location.reload()" style="
+                    background: white;
+                    color: #0d8b55;
+                    border: none;
+                    padding: 15px 30px;
+                    border-radius: 5px;
+                    font-size: 18px;
+                    cursor: pointer;
+                    font-weight: bold;
+                    margin-top: 20px;
+                ">
+                    Return to Demo
+                </button>
+            `;
+            
+            document.body.appendChild(successOverlay);
+            assessmentActive = false;
+        }
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (testStream) {
+                testStream.getTracks().forEach(track => track.stop());
+            }
+        });
+        
+        // Detect full-screen changes
+        document.addEventListener('fullscreenchange', updateFullScreenStatus);
+        document.addEventListener('webkitfullscreenchange', updateFullScreenStatus);
+        document.addEventListener('mozfullscreenchange', updateFullScreenStatus);
+        document.addEventListener('MSFullscreenChange', updateFullScreenStatus);
+        
+        function updateFullScreenStatus() {
+            const isFullScreenNow = !!(document.fullscreenElement || 
+                                      document.webkitFullscreenElement || 
+                                      document.mozFullScreenElement || 
+                                      document.msFullscreenElement);
+            
+            if (isFullScreenNow) {
+                document.getElementById('fsStatusText').textContent = 'Active';
+                document.getElementById('fsStatusText').style.color = 'green';
+                document.getElementById('fullscreenBtn').style.display = 'none';
+                document.getElementById('exitFullscreenBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('fsStatusText').textContent = 'Not active';
+                document.getElementById('fsStatusText').style.color = 'red';
+                document.getElementById('fullscreenBtn').style.display = 'inline-block';
+                document.getElementById('exitFullscreenBtn').style.display = 'none';
+            }
+            
+            isFullScreen = isFullScreenNow;
+        }
+    </script>
+</body>
+</html>

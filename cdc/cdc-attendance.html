@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlacementPro | CDC Attendance Management</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar input, .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid #d1e0d7;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .filter-bar button {
+            padding: 8px 16px;
+            background: #0d8b55;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .filter-bar button:hover {
+            background: #0a6d43;
+        }
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .attendance-table th {
+            background: #f0f7f3;
+            padding: 12px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: #0d8b55;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .attendance-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e3ece7;
+            font-size: 13px;
+        }
+        .attendance-table tr:hover {
+            background: #f9fcfb;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-present {
+            background: #d4f4dd;
+            color: #0d8b55;
+        }
+        .status-absent {
+            background: #fee;
+            color: #c53030;
+        }
+        .working-hours {
+            font-weight: 600;
+            color: #0d8b55;
+        }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #0d8b55;
+        }
+        .summary-card h3 {
+            font-size: 12px;
+            color: #647c70;
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .summary-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #193f2f;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #647c70;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #0d8b55;
+        }
+    </style>
+</head>
+<body class="app-body" data-role="cdc">
+    <aside class="sidebar" id="sidebar"></aside>
+    
+    <main class="app-main">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">ATTENDANCE MANAGEMENT</span>
+                <h1>Student Attendance & Working Hours</h1>
+            </div>
+            <div class="top-actions">
+                <button class="btn btn-outline" onclick="exportAttendance()">📊 Export</button>
+                <button class="btn btn-primary" onclick="refreshAttendance()">🔄 Refresh</button>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <h3>Total Students</h3>
+                <div class="value" id="totalStudents">0</div>
+            </div>
+            <div class="summary-card" style="border-left-color: #0d8b55;">
+                <h3>Present Today</h3>
+                <div class="value" id="presentCount" style="color: #0d8b55;">0</div>
+            </div>
+            <div class="summary-card" style="border-left-color: #c53030;">
+                <h3>Absent Today</h3>
+                <div class="value" id="absentCount" style="color: #c53030;">0</div>
+            </div>
+            <div class="summary-card" style="border-left-color: #2563eb;">
+                <h3>Avg Working Hours</h3>
+                <div class="value" id="avgWorkingHours" style="color: #2563eb;">0h</div>
+            </div>
+        </div>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <span>ATTENDANCE RECORDS</span>
+                    <h2>Daily Attendance & Working Hours</h2>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <input type="date" id="filterDate" placeholder="Date">
+                <select id="filterDepartment">
+                    <option value="">All Departments</option>
+                    <option value="CSE">CSE</option>
+                    <option value="IT">IT</option>
+                    <option value="ECE">ECE</option>
+                    <option value="EEE">EEE</option>
+                    <option value="MECH">MECH</option>
+                </select>
+                <select id="filterStatus">
+                    <option value="">All Status</option>
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                </select>
+                <input type="text" id="filterSearch" placeholder="Search by name or register number...">
+                <button onclick="applyFilters()">Apply Filters</button>
+                <button onclick="clearFilters()" style="background: #647c70;">Clear</button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading" style="display: none;">
+                <p>⏳ Loading attendance records...</p>
+            </div>
+
+            <!-- Attendance Table -->
+            <div id="attendanceTableContainer">
+                <table class="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Register Number</th>
+                            <th>Department</th>
+                            <th>Login Time</th>
+                            <th>Logout Time</th>
+                            <th>Working Hours</th>
+                            <th>Status</th>
+                            <th>Last Active</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        <!-- Data will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <p style="font-size: 48px; margin: 0;">📊</p>
+                <h3>No Attendance Records Found</h3>
+                <p>No students have logged in yet or no records match your filters.</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="../script.js"></script>
+    <script src="cdc-attendance.js"></script>
+</body>
+</html>

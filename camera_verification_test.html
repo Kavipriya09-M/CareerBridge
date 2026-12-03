@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerBridge Camera System Verification Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f7f3 0%, #e0f0e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #163d2d;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(13, 139, 85, 0.1);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #0d8b55 0%, #087044 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        .verification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 40px;
+        }
+        .test-card {
+            background: #f8fbf9;
+            border: 2px solid #dfebe4;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+        .test-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(13, 139, 85, 0.1);
+        }
+        .test-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .test-icon {
+            width: 50px;
+            height: 50px;
+            background: #0d8b55;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        .test-title {
+            font-size: 20px;
+            color: #163d2d;
+        }
+        .test-description {
+            color: #647c70;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .test-button {
+            background: #0d8b55;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        .test-button:hover {
+            background: #087044;
+        }
+        .test-button:disabled {
+            background: #a6d5b9;
+            cursor: not-allowed;
+        }
+        .test-result {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+        .result-pass { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        .result-fail { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; display: block; }
+        .result-warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; display: block; }
+        .result-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; display: block; }
+        
+        .overall-status {
+            text-align: center;
+            padding: 30px;
+            background: #f8fbf9;
+            border-top: 2px solid #dfebe4;
+        }
+        .status-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .status-message {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .status-details {
+            color: #647c70;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .camera-preview-area {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 30px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        video {
+            width: 100%;
+            max-width: 640px;
+            height: 480px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+        
+        .test-log {
+            grid-column: 1 / -1;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .log-timestamp {
+            color: #6c757d;
+            margin-right: 10px;
+        }
+        
+        .recommendations {
+            grid-column: 1 / -1;
+            background: #fff8e6;
+            border: 2px solid #ffeaa7;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #dfebe4;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #0d8b55;
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .export-section {
+            text-align: center;
+            padding: 20px;
+            background: #e6f2f8;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✅ CareerBridge Camera System Verification</h1>
+            <p class="subtitle">Complete end-to-end test of camera functionality for assessment system</p>
+        </header>
+        
+        <div class="overall-status">
+            <div class="status-icon" id="overallIcon">🔍</div>
+            <div class="status-message" id="overallMessage">Ready to start verification</div>
+            <div class="status-details" id="overallDetails">Click "Run Complete Verification" below to test all camera functions</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <div class="verification-grid">
+            <div class="camera-preview-area">
+                <h3 style="color: white; margin-bottom: 20px;">Camera Preview</h3>
+                <video id="cameraVideo" autoplay muted playsinline style="display: none;"></video>
+                <div id="cameraPlaceholder" style="color: white; padding: 40px;">
+                    Camera feed will appear during tests
+                </div>
+            </div>
+            
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-icon">🌐</div>
+                    <div class="test-title">1. Browser Compatibility</div>
+                </div>
+                <div class="test-description">Check if browser supports camera API and secure context</div>
+                <button class="test-button" onclick="testBrowserCompatibility()">Test Browser</button>
+                <div id="test1Result" class="test-result"></div>
+            </div>
+            
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-icon">🔒</div>
+                    <div class="test-title">2. Camera Permissions</div>
+                </div>
+                <div class="test-description">Verify camera permission state and API availability</div>
+                <button class="test-button" onclick="testCameraPermissions()">Test Permissions</button>
+                <div id="test2Result" class="test-result"></div>
+            </div>
+            
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-icon">📷</div>
+                    <div class="test-title">3. Hardware Detection</div>
+                </div>
+                <div class="test-description">Detect available cameras and check connectivity</div>
+                <button class="test-button" onclick="testCameraHardware()">Test Hardware</button>
+                <div id="test3Result" class="test-result"></div>
+            </div>
+            
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-icon">🧪</div>
+                    <div class="test-title">4. Simple Camera Test</div>
+                </div>
+                <div class="test-description">Basic camera access with minimal constraints</div>
+                <button class="test-button" onclick="testSimpleCamera()">Test Simple Camera</button>
+                <div id="test4Result" class="test-result"></div>
+            </div>
+            
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-icon">🎯</div>
+                    <div class="test-title">5. CareerBridge Camera Test</div>
+                </div>
+                <div class="test-description">Test with CareerBridge's specific camera constraints</div>
+                <button class="test-button" onclick="testCareerBridgeCamera()">Test CareerBridge</button>
+                <div id="test5Result" class="test-result"></div>
+            </div>
+            
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-icon">⚡</div>
+                    <div class="test-title">6. Camera Performance</div>
+                </div>
+                <div class="test-description">Check frame rate, resolution, and stream stability</div>
+                <button class="test-button" onclick="testCameraPerformance()">Test Performance</button>
+                <div id="test6Result" class="test-result"></div>
+            </div>
+            
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-icon">🔄</div>
+                    <div class="test-title">7. Camera Recovery</div>
+                </div>
+                <div class="test-description">Test camera disconnection and reconnection</div>
+                <button class="test-button" onclick="testCameraRecovery()">Test Recovery</button>
+                <div id="test7Result" class="test-result"></div>
+            </div>
+            
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-icon">🔗</div>
+                    <div class="test-title">8. Server Connection</div>
+                </div>
+                <div class="test-description">Verify backend server is accessible</div>
+                <button class="test-button" onclick="testServerConnection()">Test Server</button>
+                <div id="test8Result" class="test-result"></div>
+            </div>
+            
+            <div class="test-log" id="testLog">
+                <h3>Test Log</h3>
+                <div class="log-entry"><span class="log-timestamp">[00:00:00]</span> Verification system initialized</div>
+            </div>
+            
+            <div class="recommendations" id="recommendations" style="display: none;">
+                <h3>📋 Recommendations</h3>
+                <div id="recommendationsContent"></div>
+            </div>
+            
+            <div class="export-section">
+                <button class="test-button" onclick="runCompleteVerification()" style="background: #c58613;">🚀 Run Complete Verification</button>
+                <button class="test-button" onclick="exportTestResults()" style="background: #0d8b55; margin-top: 10px;">📄 Export Test Results</button>
+                <button class="test-button" onclick="resetAllTests()" style="background: #647c70; margin-top: 10px;">🔄 Reset All Tests</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let mediaStream = null;
+        let testResults = {
+            test1: { passed: false, details: '' },
+            test2: { passed: false, details: '' },
+            test3: { passed: false, details: '' },
+            test4: { passed: false, details: '' },
+            test5: { passed: false, details: '' },
+            test6: { passed: false, details: '' },
+            test7: { passed: false, details: '' },
+            test8: { passed: false, details: '' }
+        };
+        let completedTests = 0;
+        const totalTests = 8;
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logArea = document.getElementById('testLog');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            
+            let color = '#6c757d';
+            if (type === 'error') color = '#dc3545';
+            if (type === 'success') color = '#28a745';
+            if (type === 'warning') color = '#ffc107';
+            
+            entry.innerHTML = `
+                <span class="log-timestamp">[${timestamp}]</span>
+                <span style="color: ${color}">${message}</span>
+            `;
+            
+            logArea.appendChild(entry);
+            logArea.scrollTop = logArea.scrollHeight;
+            console.log(`[Verification] ${message}`);
+        }
+        
+        function updateProgress() {
+            const progressFill = document.getElementById('progressFill');
+            const percentage = Math.round((completedTests / totalTests) * 100);
+            progressFill.style.width = `${percentage}%`;
+            
+            // Update overall status
+            const overallIcon = document.getElementById('overallIcon');
+            const overallMessage = document.getElementById('overallMessage');
+            const overallDetails = document.getElementById('overallDetails');
+            
+            if (completedTests === 0) {
+                overallIcon.textContent = '🔍';
+                overallMessage.textContent = 'Ready to start verification';
+                overallDetails.textContent = 'Click "Run Complete Verification" below';
+            } else if (completedTests === totalTests) {
+                const passedTests = Object.values(testResults).filter(r => r.passed).length;
+                if (passedTests === totalTests) {
+                    overallIcon.textContent = '✅';
+                    overallMessage.textContent = 'All tests passed!';
+                    overallDetails.textContent = `CareerBridge camera system is fully functional (${passedTests}/${totalTests} tests passed)`;
+                } else {
+                    overallIcon.textContent = '⚠️';
+                    overallMessage.textContent = 'Some tests failed';
+                    overallDetails.textContent = `CareerBridge camera system has issues (${passedTests}/${totalTests} tests passed)`;
+                }
+            } else {
+                overallIcon.textContent = '⏳';
+                overallMessage.textContent = 'Verification in progress';
+                overallDetails.textContent = `Completed ${completedTests}/${totalTests} tests`;
+            }
+        }
+        
+        function showResult(testId, message, passed) {
+            const resultEl = document.getElementById(`${testId}Result`);
+            resultEl.textContent = message;
+            resultEl.className = `test-result result-${passed ? 'pass' : 'fail'}`;
+            
+            // Store result
+            const testNum = testId.replace('test', '');
+            testResults[`test${testNum}`] = { passed, details: message };
+            
+            // Update progress
+            completedTests = Object.values(testResults).filter(r => r.passed !== undefined).length;
+            updateProgress();
+            
+            // Show recommendations if all tests are done
+            if (completedTests === totalTests) {
+                showRecommendations();
+            }
+            
+            log(`${testId}: ${passed ? '✅ PASS' : '❌ FAIL'} - ${message}`, passed ? 'success' : 'error');
+        }
+        
+        async function testBrowserCompatibility() {
+            log('Testing browser compatibility...');
+            
+            const compatibility = {
+                hasMediaDevices: !!navigator.mediaDevices,
+                hasGetUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                isSecureContext: window.isSecureContext,
+                browser: navigator.userAgent.substring(0, 100)
+            };
+            
+            let passed = true;
+            let message = '';
+            
+            if (!compatibility.hasMediaDevices) {
+                message = '❌ MediaDevices API not available';
+                passed = false;
+            } else if (!compatibility.hasGetUserMedia) {
+                message = '❌ getUserMedia not supported';
+                passed = false;
+            } else if (!compatibility.isSecureContext) {
+                message = '⚠️ Not secure context (localhost is secure)';
+                // Don't fail for this, just warn
+            } else {
+                message = '✅ Browser supports camera API';
+            }
+            
+            message += `\nSecure: ${compatibility.isSecureContext ? 'Yes' : 'No'}`;
+            
+            showResult('test1', message, passed);
+            return passed;
+        }
+        
+        async function testCameraPermissions() {
+            log('Testing camera permissions...');
+            
+            try {
+                if (!navigator.permissions || !navigator.permissions.query) {
+                    showResult('test2', '⚠️ Permission API not supported (will try direct access)', true);
+                    return true;
+                }
+                
+                const permissionStatus = await navigator.permissions.query({ name: 'camera' });
+                
+                let message = '';
+                let passed = true;
+                
+                switch(permissionStatus.state) {
+                    case 'granted':
+                        message = '✅ Camera permission granted';
+                        break;
+                    case 'prompt':
+                        message = '🔄 Camera permission will be requested';
+                        break;
+                    case 'denied':
+                        message = '❌ Camera permission denied';
+                        passed = false;
+                        break;
+                }
+                
+                showResult('test2', `${message}\nState: ${permissionStatus.state}`, passed);
+                return passed;
+                
+            } catch (error) {
+                showResult('test2', `⚠️ Permission check error: ${error.message}`, true);
+                return true;
+            }
+        }
+        
+        async function testCameraHardware() {
+            log('Testing camera hardware...');
+            
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+                    showResult('test3', '❌ Cannot enumerate devices', false);
+                    return false;
+                }
+                
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                
+                if (videoDevices.length === 0) {
+                    showResult('test3', '❌ No camera devices found', false);
+                    return false;
+                }
+                
+                let message = `✅ Found ${videoDevices.length} camera(s):\n`;
+                videoDevices.forEach((device, index) => {
+                    const label = device.label || `Camera ${index + 1}`;
+                    message += `  • ${label}\n`;
+                });
+                
+                showResult('test3', message, true);
+                return true;
+                
+            } catch (error) {
+                showResult('test3', `❌ Hardware detection failed: ${error.message}`, false);
+                return false;
+            }
+        }
+        
+        async function testSimpleCamera() {
+            log('Testing simple camera...');
+            
+            // Clean up existing stream
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            
+            const video = document.getElementById('cameraVideo');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+                
+                mediaStream = stream;
+                video.srcObject = stream;
+                video.style.display = 'block';
+                placeholder.style.display = 'none';
+                
+                // Get camera info
+                const videoTrack = stream.getVideoTracks()[0];
+                if (videoTrack) {
+                    const settings = videoTrack.getSettings();
+                    showResult('test4', `✅ Simple camera working!\nResolution: ${settings.width}x${settings.height}`, true);
+                } else {
+                    showResult('test4', '⚠️ Camera working but no video track', true);
+                }
+                
+                return true;
+                
+            } catch (error) {
+                video.style.display = 'none';
+                placeholder.style.display = 'block';
+                
+                let message = `❌ Simple camera failed: ${error.name}\n`;
+                switch(error.name) {
+                    case 'NotAllowedError':
+                        message += 'Permission denied';
+                        break;
+                    case 'NotFoundError':
+                        message += 'No camera found';
+                        break;
+                    case 'NotReadableError':
+                        message += 'Camera in use by another app';
+                        break;
+                    default:
+                        message += `Error: ${error.message}`;
+                }
+                
+                showResult('test4', message, false);
+                return false;
+            }
+        }
+        
+        async function testCareerBridgeCamera() {
+            log('Testing CareerBridge camera...');
+            
+            // Clean up existing stream
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            
+            const constraintSets = [
+                { 
+                    video: { 
+                        width: { ideal: 640, min: 320 },
+                        height: { ideal: 480, min: 240 },
+                        facingMode: 'user'
+                    },
+                    audio: false 
+                },
+                { video: { facingMode: 'user' }, audio: false },
+                { video: true, audio: false }
+            ];
+            
+            let stream = null;
+            let successfulConstraints = null;
+            
+            for (const constraints of constraintSets) {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    successfulConstraints = constraints;
+                    break;
+                } catch (error) {
+                    console.log(`Constraint set failed: ${error.name}`);
+                    if (error.name === 'NotAllowedError') break;
+                    continue;
+                }
+            }
+            
+            if (!stream) {
+                showResult('test5', '❌ All CareerBridge constraint sets failed', false);
+                return false;
+            }
+            
+            mediaStream = stream;
+            const video = document.getElementById('cameraVideo');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            
+            video.srcObject = stream;
+            video.style.display = 'block';
+            placeholder.style.display = 'none';
+            
+            const videoTrack = stream.getVideoTracks()[0];
+            if (videoTrack) {
+                const settings = videoTrack.getSettings();
+                showResult('test5', `✅ CareerBridge camera working!\nResolution: ${settings.width}x${settings.height}`, true);
+                return true;
+            } else {
+                showResult('test5', '⚠️ CareerBridge camera working but no video track', true);
+                return true;
+            }
+        }
+        
+        async function testCameraPerformance() {
+            log('Testing camera performance...');
+            
+            if (!mediaStream || !mediaStream.active) {
+                showResult('test6', '❌ No active camera stream for performance test', false);
+                return false;
+            }
+            
+            try {
+                const videoTrack = mediaStream.getVideoTracks()[0];
+                if (!videoTrack) {
+                    showResult('test6', '❌ No video track for performance test', false);
+                    return false;
+                }
+                
+                const settings = videoTrack.getSettings();
+                const capabilities = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
+                
+                let message = '✅ Camera performance:\n';
+                message += `• Resolution: ${settings.width}x${settings.height}\n`;
+                message += `• Frame rate: ${settings.frameRate || 'unknown'} fps\n`;
+                message += `• Stream active: ${mediaStream.active}\n`;
+                message += `• Track ready: ${videoTrack.readyState}`;
+                
+                if (capabilities.width && capabilities.height) {
+                    message += `\n• Max resolution: ${capabilities.width.max}x${capabilities.height.max}`;
+                }
+                
+                showResult('test6', message, true);
+                return true;
+                
+            } catch (error) {
+                showResult('test6', `❌ Performance test failed: ${error.message}`, false);
+                return false;
+            }
+        }
+        
+        async function testCameraRecovery() {
+            log('Testing camera recovery...');
+            
+            if (!mediaStream || !mediaStream.active) {
+                showResult('test7', '❌ Need active camera stream first', false);
+                return false;
+            }
+            
+            try {
+                // Simulate camera disconnection
+                const videoTrack = mediaStream.getVideoTracks()[0];
+                if (!videoTrack) {
+                    showResult('test7', '❌ No video track to test recovery', false);
+                    return false;
+                }
+                
+                // Test track stop and restart
+                const originalStream = mediaStream;
+                originalStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+                
+                // Wait a moment
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Try to get camera again
+                const newStream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+                
+                mediaStream = newStream;
+                const video = document.getElementById('cameraVideo');
+                video.srcObject = newStream;
+                
+                showResult('test7', '✅ Camera recovery successful!', true);
+                return true;
+                
+            } catch (error) {
+                showResult('test7', `❌ Camera recovery failed: ${error.name}`, false);
+                return false;
+            }
+        }
+        
+        async function testServerConnection() {
+            log('Testing server connection...');
+            
+            try {
+                // Try to fetch from the server
+                const response = await fetch('http://localhost:5000', {
+                    method: 'HEAD',
+                    mode: 'cors',
+                    cache: 'no-cache'
+                });
+                
+                if (response.ok) {
+                    showResult('test8', '✅ Server connection successful', true);
+                    return true;
+                } else {
+                    showResult('test8', `⚠️ Server responded with ${response.status}`, true);
+                    return true;
+                }
+                
+            } catch (error) {
+                showResult('test8', `❌ Server connection failed: ${error.message}`, false);
+                return false;
+            }
+        }
+        
+        function showRecommendations() {
+            const passedTests = Object.values(testResults).filter(r => r.passed).length;
+            const recommendationsDiv = document.getElementById('recommendations');
+            const contentDiv = document.getElementById('recommendationsContent');
+            
+            let recommendations = '';
+            
+            if (passedTests === totalTests) {
+                recommendations = `
+                    <div style="color: #155724;">
+                        <p><strong>🎉 Excellent! CareerBridge camera system is fully functional.</strong></p>
+                        <p>All ${totalTests} tests passed successfully.</p>
+                        <p>Your system is ready for assessments with camera monitoring.</p>
+                    </div>
+                `;
+            } else if (passedTests >= 6) {
+                recommendations = `
+                    <div style="color: #856404;">
+                        <p><strong>⚠️ Good, but some issues detected.</strong></p>
+                        <p>${passedTests}/${totalTests} tests passed.</p>
+                        <p><strong>Issues to fix:</strong></p>
+                        <ul>
+                            ${Object.entries(testResults).map(([test, result]) => 
+                                !result.passed ? `<li>${test}: ${result.details.split('\n')[0]}</li>` : ''
+                            ).join('')}
+                        </ul>
+                        <p>Most core functionality works, but address issues before assessments.</p>
+                    </div>
+                `;
+            } else {
+                recommendations = `
+                    <div style="color: #721c24;">
+                        <p><strong>❌ Significant camera issues detected.</strong></p>
+                        <p>Only ${passedTests}/${totalTests} tests passed.</p>
+                        <p><strong>Critical issues:</strong></p>
+                        <ul>
+                            ${Object.entries(testResults).map(([test, result]) => 
+                                !result.passed ? `<li>${test}: ${result.details.split('\n')[0]}</li>` : ''
+                            ).join('')}
+                        </ul>
+                        <p><strong>Next steps:</strong></p>
+                        <ol>
+                            <li>Check browser permissions (Test 2)</li>
+                            <li>Verify camera hardware (Test 3)</li>
+                            <li>Try simple camera test (Test 4)</li>
+                            <li>Use Chrome or Edge browser</li>
+                        </ol>
+                    </div>
+                `;
+            }
+            
+            contentDiv.innerHTML = recommendations;
+            recommendationsDiv.style.display = 'block';
+        }
+        
+        async function runCompleteVerification() {
+            log('Starting complete verification...', 'success');
+            
+            // Reset progress
+            completedTests = 0;
+            testResults = {
+                test1: { passed: false, details: '' },
+                test2: { passed: false, details: '' },
+                test3: { passed: false, details: '' },
+                test4: { passed: false, details: '' },
+                test5: { passed: false, details: '' },
+                test6: { passed: false, details: '' },
+                test7: { passed: false, details: '' },
+                test8: { passed: false, details: '' }
+            };
+            updateProgress();
+            
+            // Run tests in sequence
+            await testBrowserCompatibility();
+            await testCameraPermissions();
+            await testCameraHardware();
+            await testSimpleCamera();
+            await testCareerBridgeCamera();
+            await testCameraPerformance();
+            await testCameraRecovery();
+            await testServerConnection();
+            
+            log('Complete verification finished', 'success');
+        }
+        
+        function exportTestResults() {
+            const results = {
+                timestamp: new Date().toISOString(),
+                browser: navigator.userAgent,
+                tests: testResults,
+                summary: {
+                    totalTests: totalTests,
+                    passedTests: Object.values(testResults).filter(r => r.passed).length,
+                    failedTests: Object.values(testResults).filter(r => !r.passed).length
+                }
+            };
+            
+            const dataStr = JSON.stringify(results, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `careerbridge-camera-verification-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            log('Test results exported', 'success');
+        }
+        
+        function resetAllTests() {
+            // Clean up stream
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            
+            // Reset video display
+            const video = document.getElementById('cameraVideo');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            video.style.display = 'none';
+            placeholder.style.display = 'block';
+            
+            // Clear test results
+            for (let i = 1; i <= totalTests; i++) {
+                const resultEl = document.getElementById(`test${i}Result`);
+                resultEl.textContent = '';
+                resultEl.style.display = 'none';
+            }
+            
+            // Reset variables
+            completedTests = 0;
+            testResults = {
+                test1: { passed: false, details: '' },
+                test2: { passed: false, details: '' },
+                test3: { passed: false, details: '' },
+                test4: { passed: false, details: '' },
+                test5: { passed: false, details: '' },
+                test6: { passed: false, details: '' },
+                test7: { passed: false, details: '' },
+                test8: { passed: false, details: '' }
+            };
+            
+            // Clear log (keep first entry)
+            const logArea = document.getElementById('testLog');
+            while (logArea.childNodes.length > 1) {
+                logArea.removeChild(logArea.lastChild);
+            }
+            
+            // Hide recommendations
+            document.getElementById('recommendations').style.display = 'none';
+            
+            // Reset progress
+            updateProgress();
+            
+            log('All tests reset', 'success');
+        }
+        
+        // Initialize
+        window.onload = () => {
+            log('Camera verification system ready');
+            updateProgress();
+        };
+        
+        // Clean up
+        window.addEventListener('beforeunload', () => {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

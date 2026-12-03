@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>PlacementPro | Assessment Monitoring</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .mon-table { width:100%; border-collapse:separate; border-spacing:0; font-size:12px; }
+        .mon-table thead { position:sticky; top:0; z-index:2; }
+        .mon-table th {
+            background:#f0f6f2; color:#3a5a48; font-weight:700; font-size:10px; letter-spacing:.5px;
+            text-transform:uppercase; padding:11px 12px; text-align:left; border-bottom:2px solid #d5e0d8;
+        }
+        .mon-table td { padding:10px 12px; border-bottom:1px solid #eaf0ec; vertical-align:middle; }
+        .mon-table tbody tr { transition:background .15s; }
+        .mon-table tbody tr:hover { background:#f4faf6; }
+        .student-info b { display:block; font-size:12px; color:#193f2f; }
+        .student-info small { font-size:10px; color:#83958d; }
+        .pill-status { display:inline-block; padding:3px 10px; border-radius:12px; font-weight:600; font-size:10px; }
+        .pill-status.submitted { background:#dbeafe; color:#1e40af; }
+        .pill-status.completed, .pill-status.graded { background:#dcfce7; color:#166534; }
+        .pill-status.not-started { background:#f3f4f6; color:#6b7280; }
+        .pill-status.in-progress { background:#fef3c7; color:#92400e; }
+        .pill-status.present { background:#dcfce7; color:#166534; }
+        .pill-status.absent { background:#fee2e2; color:#991b1b; }
+        .pill-status.under-review { background:#fff3cd; color:#856404; }
+        .pill-status.connected { background:#dcfce7; color:#166534; }
+        .pill-status.disconnected { background:#fee2e2; color:#991b1b; }
+        .pill-status.clean { background:#dcfce7; color:#166534; }
+        .pill-status.suspicious { background:#fee2e2; color:#991b1b; }
+        .pill-status.warning { background:#fff3cd; color:#856404; }
+        .pill-status.minor { background:#e0f2fe; color:#075985; }
+        .score-badge { font-weight:700; font-size:12px; }
+        .score-badge.high { color:#166534; }
+        .score-badge.mid { color:#92400e; }
+        .score-badge.low { color:#991b1b; }
+        .score-badge.pending { color:#6b7280; }
+        .action-btns { display:flex; gap:5px; }
+        .action-btns button {
+            padding:4px 10px; border-radius:6px; border:1.5px solid #d5e0d8; background:#fff;
+            font-size:10px; font-weight:600; cursor:pointer; transition:all .15s; white-space:nowrap;
+        }
+        .action-btns button:hover { background:#0d8b55; color:#fff; border-color:#0d8b55; }
+
+        /* Detail modal */
+        .detail-overlay {
+            position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9990;
+            display:flex; align-items:center; justify-content:center; animation:fadeIn .2s;
+        }
+        .detail-card {
+            background:#fff; border-radius:14px; width:700px; max-width:92vw; max-height:85vh;
+            overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.2); padding:28px; position:relative;
+        }
+        .detail-card .close-btn {
+            position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:50%;
+            border:none; background:#f0f2f1; cursor:pointer; font-size:16px;
+            display:flex; align-items:center; justify-content:center;
+        }
+        .detail-card .close-btn:hover { background:#ef4444; color:#fff; }
+        .detail-meta { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin:16px 0; }
+        .detail-meta-item { background:#f0f6f2; padding:10px; border-radius:8px; text-align:center; }
+        .detail-meta-item small { display:block; color:#83958d; font-size:9px; margin-bottom:2px; }
+        .detail-meta-item b { font-size:13px; color:#193f2f; }
+        .answer-card {
+            background:#fafcfb; border:1.5px solid #e3ece7; border-radius:10px; padding:14px; margin-bottom:10px;
+        }
+        .answer-card .q-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+        .answer-card .q-header b { font-size:11px; color:#193f2f; }
+        .answer-card .q-type { font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 8px; border-radius:10px; }
+        .answer-card .q-type.mcq { background:#e8f5e9; color:#2e7d32; }
+        .answer-card .q-type.coding { background:#e3f2fd; color:#1565c0; }
+        .answer-card .q-type.written { background:#fff3e0; color:#e65100; }
+        .code-display {
+            background:#1e1e2e; color:#cdd6f4; padding:10px; border-radius:6px;
+            font-family:'Fira Code',monospace; font-size:11px; white-space:pre-wrap; word-break:break-all;
+            max-height:160px; overflow-y:auto;
+        }
+        .grade-section { margin-top:12px; padding:14px; background:#f0f6f2; border-radius:10px; }
+        .grade-section label { font-size:10px; color:#83958d; font-weight:600; display:block; margin-bottom:3px; }
+        .grade-section input, .grade-section textarea {
+            width:100%; padding:8px; border:1.5px solid #d5e0d8; border-radius:6px; font-size:12px; outline:none;
+        }
+        .grade-section input:focus, .grade-section textarea:focus { border-color:#0d8b55; }
+        .grade-section button {
+            margin-top:8px; padding:8px 16px; background:#0d8b55; color:#fff; border:none;
+            border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;
+        }
+        .grade-section button:hover { background:#0a7a4a; }
+        @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+    </style>
+</head>
+<body class="app-body" data-role="cdc">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="app-main">
+        <header class="topbar">
+            <div><span class="eyebrow">CDC PORTAL / ASSESSMENT MONITORING</span>
+                <h1>Assessment Monitoring Dashboard</h1>
+            </div>
+            <div class="top-actions">
+                <button class="btn btn-outline" onclick="refreshDashboard()" style="font-size:11px;">🔄 Refresh</button>
+                <div class="user-mini"><span class="cdc-avatar">C</span>
+                    <div><b>CDC Admin</b><small>Placement Cell</small></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <section class="stat-grid" id="monitoringStats">
+            <div class="stat-card"><span class="stat-icon green">👨‍🎓</span>
+                <div><small>Total Assigned</small><b id="statTotal">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon blue">🟢</span>
+                <div><small>Currently Attending</small><b id="statAttending">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon green">✓</span>
+                <div><small>Present</small><b id="statPresent">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon purple">❌</span>
+                <div><small>Absent</small><b id="statAbsent">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon blue">📥</span>
+                <div><small>Submitted</small><b id="statSubmitted">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon orange">⏳</span>
+                <div><small>Under Review</small><b id="statReview">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon orange">🎥</span>
+                <div><small>Camera Issues</small><b id="statCamera">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon purple">📱</span>
+                <div><small>Phone Detected</small><b id="statPhone">0</b></div>
+            </div>
+        </section>
+
+        <!-- Monitoring Table -->
+        <section class="panel">
+            <div class="panel-head">
+                <div><span>ASSESSMENT MONITORING</span>
+                    <h2>Student Assessment Status</h2>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <select id="filterTask" class="search-select" onchange="applyFilters()" style="font-size:11px; padding:6px 10px;">
+                        <option value="all">All Tasks</option>
+                    </select>
+                    <select id="filterStatus" class="search-select" onchange="applyFilters()" style="font-size:11px; padding:6px 10px;">
+                        <option value="all">All Status</option>
+                        <option value="Submitted">Submitted</option>
+                        <option value="Not Started">Not Started</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                    <input type="text" id="filterSearch" placeholder="🔍 Search..." oninput="applyFilters()" style="font-size:11px; padding:6px 10px; border:1.5px solid #d5e0d8; border-radius:6px; width:160px;">
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="mon-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Task / Assessment</th>
+                            <th>Attendance</th>
+                            <th>Assessment Status</th>
+                            <th>Marks</th>
+                            <th>Camera</th>
+                            <th>Monitoring</th>
+                            <th>Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="monitoringTableBody">
+                        <tr><td colspan="9" style="text-align:center;padding:30px;color:#83958d;">Loading monitoring data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Detail overlay container -->
+        <div id="detailOverlay"></div>
+    </main>
+    <script src="../script.js"></script>
+    <script>
+    /* =====================================================================
+       CDC Assessment Monitoring Dashboard
+       Fetches real data from /api/monitoring/cdc/dashboard
+       (rebuilt to use Tasks + Submissions as data source)
+       ===================================================================== */
+    const MON_API = (typeof API_URL !== 'undefined') ? API_URL : 'http://localhost:5000';
+    let allMonitoringData = [];
+    let allSubmissionsCache = [];
+    let refreshTimer = null;
+
+    function monAuth() {
+        return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('jwt') || '') };
+    }
+
+    // ── Init ─────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        loadDashboard();
+        refreshTimer = setInterval(loadDashboard, 30000); // Auto-refresh every 30s
+    });
+
+    function refreshDashboard() { loadDashboard(); }
+
+    // ── Load dashboard data ──────────────────────────────────────
+    async function loadDashboard() {
+        try {
+            const [monRes, subRes] = await Promise.all([
+                fetch(`${MON_API}/api/monitoring/cdc/dashboard`, { headers: monAuth() }),
+                fetch(`${MON_API}/api/submissions/cdc/all`, { headers: monAuth() })
+            ]);
+
+            if (!monRes.ok) {
+                if (monRes.status === 401 || monRes.status === 403) {
+                    window.location.href = '../index.html';
+                    return;
+                }
+                throw new Error('Dashboard API returned ' + monRes.status);
+            }
+
+            const monData = await monRes.json();
+            allSubmissionsCache = subRes.ok ? await subRes.json() : [];
+
+            // Update stat cards
+            const s = monData.summary || {};
+            document.getElementById('statTotal').textContent = s.totalAssigned || 0;
+            document.getElementById('statAttending').textContent = s.currentlyAttending || 0;
+            document.getElementById('statPresent').textContent = s.present || 0;
+            document.getElementById('statAbsent').textContent = s.absent || 0;
+            document.getElementById('statSubmitted').textContent = s.submitted || 0;
+            document.getElementById('statReview').textContent = s.underReview || 0;
+            document.getElementById('statCamera').textContent = s.cameraInterruptions || 0;
+            document.getElementById('statPhone').textContent = s.phoneDetections || 0;
+
+            allMonitoringData = monData.monitoringData || [];
+
+            // Build task filter dropdown
+            buildTaskFilter();
+
+            // Render table
+            applyFilters();
+
+            console.log(`✅ Monitoring dashboard loaded: ${allMonitoringData.length} records`);
+        } catch (e) {
+            console.error('Dashboard load error:', e);
+            document.getElementById('monitoringTableBody').innerHTML =
+                `<tr><td colspan="9" style="text-align:center;padding:30px;color:#83958d;">
+                    No assessment data available. Data will appear when tasks are assigned to students.<br>
+                    <small style="color:#b0b8b3;">${e.message}</small>
+                </td></tr>`;
+        }
+    }
+
+    // ── Build task filter ────────────────────────────────────────
+    function buildTaskFilter() {
+        const select = document.getElementById('filterTask');
+        const taskSet = new Map();
+        allMonitoringData.forEach(d => {
+            if (d.task) taskSet.set(d.task._id, d.task.title);
+        });
+        let opts = '<option value="all">All Tasks</option>';
+        taskSet.forEach((title, id) => {
+            opts += `<option value="${id}">${title}</option>`;
+        });
+        select.innerHTML = opts;
+    }
+
+    // ── Apply filters ────────────────────────────────────────────
+    function applyFilters() {
+        const taskFilter = document.getElementById('filterTask').value;
+        const statusFilter = document.getElementById('filterStatus').value;
+        const search = (document.getElementById('filterSearch').value || '').toLowerCase();
+
+        let filtered = allMonitoringData;
+        if (taskFilter !== 'all') {
+            filtered = filtered.filter(d => d.task && d.task._id === taskFilter);
+        }
+        if (statusFilter !== 'all') {
+            filtered = filtered.filter(d => d.assessmentStatus === statusFilter);
+        }
+        if (search) {
+            filtered = filtered.filter(d => {
+                const name = (d.student?.name || '').toLowerCase();
+                const reg = (d.student?.registerNumber || d.student?.studentId || '').toLowerCase();
+                return name.includes(search) || reg.includes(search);
+            });
+        }
+        renderTable(filtered);
+    }
+
+    // ── Render table ─────────────────────────────────────────────
+    function renderTable(data) {
+        const tbody = document.getElementById('monitoringTableBody');
+        if (!data || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:#83958d;">No records match your filters.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.map(item => {
+            const student = item.student || {};
+            const task = item.task || {};
+            const regNo = student.registerNumber || student.studentId || '--';
+
+            // Score display
+            let scoreHtml = '<span class="score-badge pending">--</span>';
+            if (item.score !== null && item.score !== undefined) {
+                const pct = item.maxScore > 0 ? Math.round((item.score / item.maxScore) * 100) : 0;
+                const scoreClass = pct >= 70 ? 'high' : pct >= 40 ? 'mid' : 'low';
+                scoreHtml = `<span class="score-badge ${scoreClass}">${item.score}/${item.maxScore}<br><small>(${pct}%)</small></span>`;
+            }
+
+            // Submitted date
+            const subDate = item.submittedAt
+                ? new Date(item.submittedAt).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })
+                : '--';
+
+            // Assessment status pill class
+            const statusClass = (item.assessmentStatus || 'Not Started').toLowerCase().replace(/\s+/g, '-');
+            const attendClass = (item.attendance || 'absent').toLowerCase().replace(/\s+/g, '-');
+            const camClass = (item.cameraStatus || 'not_started').toLowerCase().replace(/\s+/g, '-');
+            const monClass = (item.monitoringStatus || 'clean').toLowerCase().replace(/\s+/g, '-');
+
+            return `<tr>
+                <td>
+                    <div class="student-info">
+                        <b>${student.name || 'Unknown'}</b>
+                        <small>${regNo} • ${student.department || '--'} • ${student.academicYear || '--'} Year</small>
+                    </div>
+                </td>
+                <td style="font-weight:600;color:#193f2f;font-size:11px;">${task.title || '--'}</td>
+                <td><span class="pill-status ${attendClass}">${item.attendance || 'Absent'}</span></td>
+                <td><span class="pill-status ${statusClass}">${item.assessmentStatus || 'Not Started'}</span></td>
+                <td>${scoreHtml}</td>
+                <td><span class="pill-status ${camClass}">${item.cameraStatus === 'connected' ? 'Connected' : item.cameraStatus === 'disconnected' ? 'Disconnected' : 'N/A'}</span></td>
+                <td><span class="pill-status ${monClass}">${item.monitoringStatus || 'Clean'}</span></td>
+                <td style="font-size:10px;color:#647c70;">${subDate}</td>
+                <td>
+                    <div class="action-btns">
+                        <button onclick="viewStudentDetail('${student._id}','${task._id}')">👁 View Details</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    // ── View Details modal ───────────────────────────────────────
+    function viewStudentDetail(studentId, taskId) {
+        // Find the monitoring row
+        const item = allMonitoringData.find(d =>
+            d.student && d.student._id === studentId && d.task && d.task._id === taskId
+        );
+        if (!item) { alert('Record not found'); return; }
+
+        // Find the full submission from cache
+        const sub = allSubmissionsCache.find(s =>
+            (s.student?._id === studentId || s.student === studentId) &&
+            (s.task?._id === taskId || s.task === taskId)
+        );
+
+        const student = item.student || {};
+        const task = item.task || {};
+        const answers = sub ? (sub.answers || {}) : {};
+        const questions = sub?.task?.questions || [];
+        const regNo = student.registerNumber || student.studentId || '--';
+
+        const subDate = item.submittedAt
+            ? new Date(item.submittedAt).toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
+            : '--';
+
+        const pct = (sub && sub.maxScore > 0) ? Math.round((sub.score / sub.maxScore) * 100) : '--';
+
+        // Build answers HTML
+        let answersHtml = '';
+        if (questions.length > 0 && Object.keys(answers).length > 0) {
+            questions.forEach((q, qi) => {
+                const qId = q._id;
+                const a = answers[qId] || {};
+                const sAnswer = a.studentAnswer;
+                let answerDisplay = '';
+
+                if (q.questionType === 'mcq') {
+                    const selIdx = parseInt(sAnswer);
+                    const selText = !isNaN(selIdx) && q.options ? q.options[selIdx] : '(No answer)';
+                    const cls = a.isCorrect ? 'correct' : (sAnswer !== null && sAnswer !== undefined ? 'incorrect' : '');
+                    answerDisplay = `
+                        <div style="font-size:10px;color:#83958d;font-weight:600;margin-top:6px;">Student's Answer</div>
+                        <div style="padding:8px;border-radius:6px;font-size:12px;margin:4px 0;
+                            background:${a.isCorrect ? '#f4faf6' : '#fef2f2'};
+                            border:1px solid ${a.isCorrect ? '#0d8b55' : '#ef4444'};">${esc(selText)}</div>
+                        <div style="font-size:10px;color:#83958d;font-weight:600;">Correct Answer</div>
+                        <div style="padding:8px;border-radius:6px;font-size:12px;margin:4px 0;background:#f4faf6;border:1px solid #0d8b55;">${esc(q.correctAnswer || '--')}</div>
+                        <div style="font-size:11px;font-weight:600;color:${a.isCorrect ? '#0d8b55' : '#ef4444'};">
+                            ${a.isCorrect ? '✓ Correct' : '✗ Incorrect'} — ${a.pointsAwarded || 0}/${a.maxScore || q.maxScore || 1} marks
+                        </div>`;
+                } else if (q.questionType === 'coding') {
+                    answerDisplay = `
+                        <div style="font-size:10px;color:#83958d;font-weight:600;margin-top:6px;">Student's Code</div>
+                        <div class="code-display">${esc(sAnswer || '(No code submitted)')}</div>
+                        <div style="font-size:11px;color:#83958d;margin-top:4px;">
+                            ${a.pointsAwarded || 0}/${a.maxScore || q.maxScore || 1} marks
+                            ${(!sub || sub.status === 'submitted') ? '— <b style="color:#ea580c">Pending Evaluation</b>' : '— Graded'}
+                        </div>`;
+                } else {
+                    answerDisplay = `
+                        <div style="font-size:10px;color:#83958d;font-weight:600;margin-top:6px;">Student's Answer</div>
+                        <div style="padding:8px;border:1px solid #e3ece7;border-radius:6px;font-size:12px;margin:4px 0;background:#fff;line-height:1.5;">${esc(sAnswer || '(No answer)')}</div>
+                        <div style="font-size:11px;color:#83958d;margin-top:4px;">
+                            ${a.pointsAwarded || 0}/${a.maxScore || q.maxScore || 1} marks
+                            ${(!sub || sub.status === 'submitted') ? '— <b style="color:#ea580c">Pending Evaluation</b>' : '— Graded'}
+                        </div>`;
+                }
+
+                answersHtml += `
+                    <div class="answer-card">
+                        <div class="q-header">
+                            <b>Q${qi + 1}. ${esc(q.questionText || '')}</b>
+                            <span class="q-type ${q.questionType}">${(q.questionType || 'mcq').toUpperCase()}</span>
+                        </div>
+                        ${answerDisplay}
+                    </div>`;
+            });
+        } else if (!sub) {
+            answersHtml = '<div style="text-align:center;padding:20px;color:#83958d;font-size:12px;">📭 Student has not submitted this assessment yet.</div>';
+        } else {
+            answersHtml = '<div style="text-align:center;padding:20px;color:#83958d;font-size:12px;">Question details unavailable.</div>';
+        }
+
+        // Monitoring summary
+        let monHtml = '';
+        if (item.monitoringSummary) {
+            const ms = item.monitoringSummary;
+            monHtml = `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0;">
+                <div style="background:#f0f6f2;padding:8px;border-radius:6px;text-align:center;"><small style="font-size:9px;color:#83958d;">Face Absences</small><b style="display:block">${ms.faceAbsenceCount || 0}</b></div>
+                <div style="background:#f0f6f2;padding:8px;border-radius:6px;text-align:center;"><small style="font-size:9px;color:#83958d;">Camera Issues</small><b style="display:block">${ms.cameraInterruptionCount || 0}</b></div>
+                <div style="background:#f0f6f2;padding:8px;border-radius:6px;text-align:center;"><small style="font-size:9px;color:#83958d;">Phone Detected</small><b style="display:block">${ms.phoneDetectionCount || 0}</b></div>
+                <div style="background:#f0f6f2;padding:8px;border-radius:6px;text-align:center;"><small style="font-size:9px;color:#83958d;">Tab Switches</small><b style="display:block">${ms.tabSwitchCount || 0}</b></div>
+                <div style="background:#f0f6f2;padding:8px;border-radius:6px;text-align:center;"><small style="font-size:9px;color:#83958d;">Warnings</small><b style="display:block">${ms.totalWarnings || 0}</b></div>
+            </div>`;
+        }
+
+        // Grade section for pending submissions
+        let gradeHtml = '';
+        if (sub && sub.status === 'submitted') {
+            gradeHtml = `
+            <div class="grade-section">
+                <h3 style="font-size:13px;color:#193f2f;margin-bottom:10px;">✏️ Evaluate & Grade</h3>
+                <label>Total Score (Max: ${sub.maxScore || 0})</label>
+                <input type="number" id="gradeScore" min="0" max="${sub.maxScore || 100}" value="${sub.score || 0}">
+                <label style="margin-top:8px">Feedback</label>
+                <textarea id="gradeFeedback" rows="3" placeholder="Enter feedback...">${sub.feedback || ''}</textarea>
+                <button onclick="submitGrade('${sub._id}')">✓ Save Grade & Mark Complete</button>
+            </div>`;
+        }
+
+        const overlay = document.getElementById('detailOverlay');
+        overlay.innerHTML = `
+            <div class="detail-overlay" onclick="if(event.target===this)closeDetail()">
+                <div class="detail-card">
+                    <button class="close-btn" onclick="closeDetail()">✕</button>
+                    <h2 style="font-size:16px;color:#193f2f;margin-bottom:4px;">📋 ${esc(task.title || 'Assessment')}</h2>
+                    <p style="font-size:11px;color:#83958d;margin-bottom:8px;">${esc(student.name || 'Unknown')} (${esc(regNo)}) • ${esc(student.department || '--')} • ${esc(student.academicYear || '--')} Year</p>
+
+                    <div class="detail-meta">
+                        <div class="detail-meta-item"><small>Assessment Status</small><b>${item.assessmentStatus || 'Not Started'}</b></div>
+                        <div class="detail-meta-item"><small>Score</small><b>${sub ? sub.score + '/' + sub.maxScore : '--'}</b></div>
+                        <div class="detail-meta-item"><small>Percentage</small><b>${pct !== '--' ? pct + '%' : '--'}</b></div>
+                        <div class="detail-meta-item"><small>Submitted</small><b>${subDate}</b></div>
+                    </div>
+
+                    ${monHtml ? `<h3 style="font-size:12px;color:#3a5a48;margin-bottom:4px;">🔍 Malpractice Monitoring Summary</h3>${monHtml}` : ''}
+
+                    <h3 style="font-size:12px;color:#3a5a48;margin:12px 0 8px;">📝 Submitted Answers</h3>
+                    ${answersHtml}
+                    ${gradeHtml}
+                </div>
+            </div>`;
+    }
+
+    function closeDetail() {
+        document.getElementById('detailOverlay').innerHTML = '';
+    }
+
+    // ── Grade submission ─────────────────────────────────────────
+    async function submitGrade(subId) {
+        const scoreEl = document.getElementById('gradeScore');
+        const feedbackEl = document.getElementById('gradeFeedback');
+        if (!scoreEl) return;
+        const score = parseInt(scoreEl.value);
+        const feedback = feedbackEl ? feedbackEl.value : '';
+        if (isNaN(score) || score < 0) { alert('Enter a valid score.'); return; }
+
+        try {
+            const res = await fetch(`${MON_API}/api/submissions/${subId}/grade`, {
+                method: 'PATCH',
+                headers: monAuth(),
+                body: JSON.stringify({ score, feedback })
+            });
+            if (res.ok) {
+                alert('Grade saved! Submission marked as graded.');
+                closeDetail();
+                loadDashboard();
+            } else {
+                const err = await res.json();
+                alert('Failed: ' + (err.message || 'Unknown error'));
+            }
+        } catch (e) {
+            alert('Network error: ' + e.message);
+        }
+    }
+
+    function esc(s) {
+        if (!s) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    </script>
+</body>
+</html>

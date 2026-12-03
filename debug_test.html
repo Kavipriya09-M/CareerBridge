@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test - CareerBridge</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        .info { background: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 15px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>CareerBridge Debug Test</h1>
+    
+    <div class="test info">
+        <h3>Test 1: Check Backend Connectivity</h3>
+        <button onclick="testBackend()">Test Backend</button>
+        <div id="backendResult"></div>
+    </div>
+    
+    <div class="test info">
+        <h3>Test 2: Check Camera API</h3>
+        <button onclick="testCamera()">Test Camera</button>
+        <div id="cameraResult"></div>
+        <div id="cameraPreview" style="width: 320px; height: 240px; background: #000; margin: 10px 0;"></div>
+    </div>
+    
+    <div class="test info">
+        <h3>Test 3: Check LocalStorage</h3>
+        <button onclick="checkLocalStorage()">Check Storage</button>
+        <div id="storageResult"></div>
+    </div>
+    
+    <div class="test info">
+        <h3>Test 4: Load Sample Task</h3>
+        <button onclick="loadSampleTask()">Load Task</button>
+        <div id="taskResult"></div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:5000';
+        
+        async function testBackend() {
+            const result = document.getElementById('backendResult');
+            result.innerHTML = 'Testing...';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'student@placementpro.com',
+                        password: 'student123',
+                        role: 'student'
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('jwt', data.token);
+                    result.innerHTML = `<span class="success">✅ Backend working! Token received.</span>`;
+                    console.log('Token:', data.token.substring(0, 20) + '...');
+                } else {
+                    result.innerHTML = `<span class="error">❌ Backend error: ${response.status}</span>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">❌ Network error: ${error.message}</span>`;
+            }
+        }
+        
+        async function testCamera() {
+            const result = document.getElementById('cameraResult');
+            const preview = document.getElementById('cameraPreview');
+            result.innerHTML = 'Testing camera...';
+            
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                result.innerHTML = '<span class="error">❌ Camera API not available</span>';
+                return;
+            }
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 320, height: 240 },
+                    audio: false
+                });
+                
+                const video = document.createElement('video');
+                video.width = 320;
+                video.height = 240;
+                video.autoplay = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.srcObject = stream;
+                
+                preview.innerHTML = '';
+                preview.appendChild(video);
+                
+                // Wait for video to play
+                video.onplaying = () => {
+                    result.innerHTML = '<span class="success">✅ Camera working! Live preview active.</span>';
+                };
+                
+                video.onerror = () => {
+                    result.innerHTML = '<span class="error">❌ Video playback failed</span>';
+                };
+                
+            } catch (error) {
+                let msg = 'Camera error: ';
+                if (error.name === 'NotAllowedError') msg += 'Permission denied';
+                else if (error.name === 'NotFoundError') msg += 'No camera found';
+                else if (error.name === 'NotReadableError') msg += 'Camera in use';
+                else msg += error.message;
+                
+                result.innerHTML = `<span class="error">❌ ${msg}</span>`;
+            }
+        }
+        
+        function checkLocalStorage() {
+            const result = document.getElementById('storageResult');
+            const token = localStorage.getItem('jwt');
+            const taskId = new URLSearchParams(window.location.search).get('taskId');
+            
+            let html = '<ul>';
+            html += `<li>JWT Token: ${token ? 'Present (' + token.substring(0, 20) + '...)' : 'Missing'}</li>`;
+            html += `<li>Task ID from URL: ${taskId || 'Not found'}</li>`;
+            html += `<li>API URL: ${API_URL}</li>`;
+            html += '</ul>';
+            
+            result.innerHTML = html;
+        }
+        
+        async function loadSampleTask() {
+            const result = document.getElementById('taskResult');
+            const token = localStorage.getItem('jwt');
+            
+            if (!token) {
+                result.innerHTML = '<span class="error">❌ No token - login first</span>';
+                return;
+            }
+            
+            try {
+                // First get tasks list
+                const tasksRes = await fetch(`${API_URL}/api/tasks`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!tasksRes.ok) {
+                    result.innerHTML = `<span class="error">❌ Tasks API error: ${tasksRes.status}</span>`;
+                    return;
+                }
+                
+                const tasks = await tasksRes.json();
+                result.innerHTML = `<span class="success">✅ ${tasks.length} tasks found</span><br>`;
+                
+                if (tasks.length > 0) {
+                    // Test first task
+                    const task = tasks[0];
+                    result.innerHTML += `
+                        <ul>
+                            <li>Title: ${task.title}</li>
+                            <li>Type: ${task.type}</li>
+                            <li>Questions: ${task.questions?.length || 0}</li>
+                            <li>ID: ${task._id}</li>
+                        </ul>
+                    `;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+        
+        // Auto-run some tests
+        window.onload = () => {
+            checkLocalStorage();
+            testBackend();
+        };
+    </script>
+</body>
+</html>

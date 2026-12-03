@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlacementPro | CDC Malpractice Monitoring</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* Malpractice Monitoring Specific Styles */
+        .malpractice-header {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-radius: 12px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            border: 1px solid #fecaca;
+        }
+        
+        .malpractice-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .malpractice-stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .malpractice-stat-card.critical {
+            border-left: 4px solid #dc2626;
+            background: #fef2f2;
+        }
+        
+        .malpractice-stat-card.high {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .malpractice-stat-card.medium {
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .malpractice-stat-card.low {
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        
+        .stat-trend {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .stat-trend.up {
+            color: #10b981;
+        }
+        
+        .stat-trend.down {
+            color: #ef4444;
+        }
+        
+        .violation-type-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .badge-face-mismatch { background: #fef3c7; color: #92400e; }
+        .badge-multiple-faces { background: #fee2e2; color: #991b1b; }
+        .badge-mobile-phone { background: #dcfce7; color: #166534; }
+        .badge-face-not-visible { background: #e0e7ff; color: #3730a3; }
+        .badge-tab-switch { background: #fce7f3; color: #9d174d; }
+        .badge-unauthorized-object { background: #f5f5f5; color: #525252; }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-under-review { background: #e0e7ff; color: #3730a3; }
+        .status-confirmed { background: #fee2e2; color: #991b1b; }
+        .status-dismissed { background: #d1fae5; color: #065f46; }
+        .status-escalated { background: #f3e8ff; color: #6b21a8; }
+        
+        .filter-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4b5563;
+            white-space: nowrap;
+        }
+        
+        .filter-select, .filter-input, .filter-date {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 13px;
+            min-width: 150px;
+        }
+        
+        .filter-date {
+            min-width: 120px;
+        }
+        
+        .incident-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 25px;
+        }
+        
+        .table-header {
+            background: #f9fafb;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #374151;
+        }
+        
+        .table-body {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .table-row {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f3f4f6;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        
+        .table-row:hover {
+            background: #f9fafb;
+        }
+        
+        .table-row:last-child {
+            border-bottom: none;
+        }
+        
+        .student-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .student-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 2px;
+        }
+        
+        .student-details {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: 1px solid;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-view { border-color: #3b82f6; color: #3b82f6; }
+        .btn-view:hover { background: #3b82f6; color: white; }
+        
+        .btn-flag { border-color: #ef4444; color: #ef4444; }
+        .btn-flag:hover { background: #ef4444; color: white; }
+        
+        .btn-resolve { border-color: #10b981; color: #10b981; }
+        .btn-resolve:hover { background: #10b981; color: white; }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            min-width: 40px;
+        }
+        
+        .page-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        .page-btn:hover:not(.active) {
+            background: #f3f4f6;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 25px;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .chart-legend {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        
+        .evidence-image {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            margin: 10px 0;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.9);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 1200px) {
+            .table-header,
+            .table-row {
+                grid-template-columns: 1fr 2fr 1fr 1fr 1fr;
+            }
+            
+            .table-header > :nth-child(5),
+            .table-row > :nth-child(5),
+            .table-header > :nth-child(6),
+            .table-row > :nth-child(6),
+            .table-header > :nth-child(7),
+            .table-row > :nth-child(7) {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .filter-select,
+            .filter-input,
+            .filter-date {
+                width: 100%;
+            }
+            
+            .malpractice-stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="app-body" data-role="cdc">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="app-main">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">CAREER DEVELOPMENT CENTRE</span>
+                <h1>Malpractice Monitoring 🚨</h1>
+                <p>Monitor and manage exam violations and flagged assessments</p>
+            </div>
+            <div class="top-actions">
+                <button class="icon-btn" id="refreshBtn">🔄</button>
+                <button class="icon-btn">🔔<i>5</i></button>
+                <div class="user-mini">
+                    <span class="cdc-avatar">C</span>
+                    <div><b>CDC Admin</b><small>Placement Cell</small></div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Malpractice Header -->
+        <div class="malpractice-header">
+            <h2 style="margin-bottom: 10px;">📊 Monitoring Overview</h2>
+            <p style="color: #6b7280; margin-bottom: 20px;">
+                Real-time monitoring of exam violations, flagged assessments, and student compliance.
+                Auto-flagging occurs after 5 violations or specific violation thresholds.
+            </p>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div>
+                    <div style="font-size: 14px; color: #6b7280;">Last Updated</div>
+                    <div style="font-weight: 600;" id="lastUpdatedTime">Just now</div>
+                </div>
+                <div>
+                    <div style="font-size: 14px; color: #6b7280;">Monitoring Since</div>
+                    <div style="font-weight: 600;" id="monitoringSince">Today</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics Grid -->
+        <div class="malpractice-stats-grid">
+            <div class="malpractice-stat-card critical">
+                <div class="stat-number" id="pendingCount">0</div>
+                <div class="stat-label">Pending Review</div>
+                <div class="stat-trend up">↑ 12% from yesterday</div>
+            </div>
+            <div class="malpractice-stat-card high">
+                <div class="stat-number" id="flaggedCount">0</div>
+                <div class="stat-label">Flagged Assessments</div>
+                <div class="stat-trend up">↑ 8% from yesterday</div>
+            </div>
+            <div class="malpractice-stat-card medium">
+                <div class="stat-number" id="violationsCount">0</div>
+                <div class="stat-label">Total Violations</div>
+                <div class="stat-trend down">↓ 5% from yesterday</div>
+            </div>
+            <div class="malpractice-stat-card low">
+                <div class="stat-number" id="studentsCount">0</div>
+                <div class="stat-label">Students Monitored</div>
+                <div class="stat-trend up">↑ 15% from yesterday</div>
+            </div>
+        </div>
+        
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-group">
+                <span class="filter-label">Status:</span>
+                <select class="filter-select" id="filterStatus">
+                    <option value="">All Status</option>
+                    <option value="PENDING_REVIEW">Pending Review</option>
+                    <option value="UNDER_REVIEW">Under Review</option>
+                    <option value="CONFIRMED">Confirmed</option>
+                    <option value="DISMISSED">Dismissed</option>
+                    <option value="ESCALATED">Escalated</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Violation Type:</span>
+                <select class="filter-select" id="filterViolationType">
+                    <option value="">All Types</option>
+                    <option value="FACE_MISMATCH">Face Mismatch</option>
+                    <option value="MULTIPLE_FACES">Multiple Faces</option>
+                    <option value="MOBILE_PHONE">Mobile Phone</option>
+                    <option value="FACE_NOT_VISIBLE">Face Not Visible</option>
+                    <option value="TAB_SWITCH">Tab Switch</option>
+                    <option value="UNAUTHORIZED_OBJECT">Unauthorized Object</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Department:</span>
+                <select class="filter-select" id="filterDepartment">
+                    <option value="">All Departments</option>
+                    <option value="CSE">CSE</option>
+                    <option value="IT">IT</option>
+                    <option value="AIML">AIML</option>
+                    <option value="ECE">ECE</option>
+                    <option value="EEE">EEE</option>
+                    <option value="MECH">Mechanical</option>
+                    <option value="CIVIL">Civil</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">From:</span>
+                <input type="date" class="filter-date" id="filterDateFrom">
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">To:</span>
+                <input type="date" class="filter-date" id="filterDateTo">
+            </div>
+            <div class="filter-group">
+                <button class="btn btn-primary" id="applyFilters">Apply Filters</button>
+                <button class="btn btn-outline" id="resetFilters">Reset</button>
+            </div>
+        </div>
+        
+        <!-- Charts Section -->
+        <div class="two-col">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">Violations by Type</div>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #f59e0b;"></div>
+                            <span>Face Mismatch</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ef4444;"></div>
+                            <span>Mobile Phone</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #3b82f6;"></div>
+                            <span>Multiple Faces</span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="violationTypeChart" height="200"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">Violations by Department</div>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #10b981;"></div>
+                            <span>CSE</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #8b5cf6;"></div>
+                            <span>IT</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #f59e0b;"></div>
+                            <span>AIML</span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="departmentChart" height="200"></canvas>
+            </div>
+        </div>
+        
+        <!-- Incidents Table -->
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <span>VIOLATION INCIDENTS</span>
+                    <h2>Recent Malpractice Incidents</h2>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-outline" id="exportBtn">📥 Export CSV</button>
+                    <button class="btn btn-primary" id="refreshTableBtn">🔄 Refresh</button>
+                </div>
+            </div>
+            
+            <div class="incident-table">
+                <div class="table-header">
+                    <div>Student</div>
+                    <div>Violation Details</div>
+                    <div>Type</div>
+                    <div>Department</div>
+                    <div>Date & Time</div>
+                    <div>Status</div>
+                    <div>Actions</div>
+                </div>
+                <div class="table-body" id="incidentsTableBody">
+                    <!-- Incidents will be loaded here -->
+                    <div class="table-row" style="text-align: center; padding: 40px 20px; grid-column: 1 / -1;">
+                        <div style="color: #9ca3af;">
+                            <div style="font-size: 40px; margin-bottom: 10px;">📊</div>
+                            <p>Loading incidents...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="paginationContainer">
+                <!-- Pagination will be generated here -->
+            </div>
+        </div>
+        
+        <!-- Recent Flagged Assessments -->
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <span>FLAGGED ASSESSMENTS</span>
+                    <h2>Assessments Requiring Review</h2>
+                </div>
+                <a href="javascript:void(0)" onclick="viewAllFlagged()">View All →</a>
+            </div>
+            <div id="flaggedAssessmentsContainer" class="year-grid">
+                <!-- Flagged assessments will be loaded here -->
+            </div>
+        </div>
+    </main>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <div>Loading malpractice data...</div>
+    </div>
+    
+    <!-- Incident Detail Modal -->
+    <div class="modal-overlay" id="incidentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Incident Details</div>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalContent">
+                <!-- Modal content will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="../script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="cdc-malpractice.js"></script>
+</body>
+
+</html>

@@ -4,45 +4,422 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>PlacementPro | Practice</title>
-    <link rel="stylesheet" href="style.css">
+    <title>PlacementPro | Practice Zone</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <style>
+        /* Assessment Interface Styles */
+        #assessmentInterface { display: none; }
+        .assessment-header {
+            background: #193f2f;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .assessment-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .assessment-info-item {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .assessment-info-item b { color: #9cd4b4; }
+        .timer-container {
+            background: #0d8b55;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .question-navigation {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .question-nav-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #dfebe4;
+            background: white;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .question-nav-btn.active {
+            background: #0d8b55;
+            color: white;
+            border-color: #0d8b55;
+        }
+        .question-nav-btn.answered {
+            background: #9cd4b4;
+            border-color: #0d8b55;
+        }
+        .question-nav-btn.marked {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+        .question-container {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e3ece7;
+        }
+        .question-number {
+            background: #0d8b55;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .question-type {
+            background: #e3ece7;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .question-text {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        .mcq-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mcq-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border: 1px solid #dfebe4;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mcq-option:hover {
+            background: #f5f9f7;
+            border-color: #0d8b55;
+        }
+        .mcq-option.selected {
+            background: #e8f5ee;
+            border-color: #0d8b55;
+        }
+        .mcq-option input[type="radio"] {
+            transform: scale(1.2);
+        }
+        .code-editor-container {
+            border: 1px solid #dfebe4;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .code-editor-header {
+            background: #2d3748;
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .language-selector {
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        .CodeMirror {
+            height: 300px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+        }
+        .test-cases {
+            background: #f8f9fa;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .test-case {
+            padding: 10px;
+            border-left: 3px solid #0d8b55;
+            margin-bottom: 10px;
+            background: white;
+        }
+        .test-case.failed { border-left-color: #dc2626; }
+        .test-case.passed { border-left-color: #0d8b55; }
+        .assessment-controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-top: 1px solid #e3ece7;
+            margin-top: 20px;
+        }
+        .status-summary {
+            display: flex;
+            gap: 20px;
+            background: #f5f9f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .status-count {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0d8b55;
+        }
+        .status-label {
+            font-size: 12px;
+            color: #647c70;
+        }
+        .fullscreen-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 10000;
+            overflow-y: auto;
+        }
+        .fullscreen-header {
+            background: #193f2f;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10001;
+        }
+        .warning-banner {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .warning-banner.warning { background: #fff3cd; color: #856404; }
+        .warning-banner.success { background: #d4edda; color: #155724; }
+    </style>
 </head>
 
 <body class="app-body" data-role="student">
     <aside class="sidebar" id="sidebar"></aside>
     <main class="app-main">
-        <header class="topbar">
-            <div><span class="eyebrow">STUDENT PORTAL / PRACTICE</span>
-                <h1>Practice Zone</h1>
+        <!-- Practice Zone Selection -->
+        <div id="practiceZone">
+            <header class="topbar">
+                <div><span class="eyebrow">STUDENT PORTAL / PRACTICE ZONE</span>
+                    <h1>Practice Zone</h1>
+                </div>
+                <div class="user-mini"><span>K</span>
+                    <div><b>Kavi</b><small>III CSE</small></div>
+                </div>
+            </header>
+            <div class="practice-grid">
+                <article class="practice-card"><span>🧠</span>
+                    <h2>Aptitude Practice</h2>
+                    <p>Quantitative aptitude, logical reasoning and verbal practice.</p>
+                    <button class="btn btn-primary" onclick="startPractice('aptitude')">Start Practice</button>
+                </article>
+                <article class="practice-card"><span>💻</span>
+                    <h2>Coding Practice</h2>
+                    <p>Arrays, strings, searching, sorting and placement coding questions.</p>
+                    <button class="btn btn-primary" onclick="startPractice('coding')">Start Practice</button>
+                </article>
+                <article class="practice-card"><span>🎯</span>
+                    <h2>Technical Quiz</h2>
+                    <p>Quick revision of DBMS, OS, OOP, CN and programming fundamentals.</p>
+                    <button class="btn btn-primary" onclick="startPractice('technical')">Start Quiz</button>
+                </article>
+                <article class="practice-card"><span>🎤</span>
+                    <h2>Mock Assessment</h2>
+                    <p>Full-length mock placement tests with timer and evaluation.</p>
+                    <button class="btn btn-primary" onclick="startPractice('mock')">Start Assessment</button>
+                </article>
             </div>
-            <div class="user-mini"><span>K</span>
-                <div><b>Kavi</b><small>III CSE</small></div>
+            
+            <!-- Assigned Assessments Section -->
+            <section class="panel" style="margin-top: 30px;">
+                <div class="panel-head">
+                    <div><span>ASSIGNED ASSESSMENTS</span>
+                        <h2>CDC Assigned Tests</h2>
+                    </div>
+                </div>
+                <div id="assignedAssessments" class="task-list">
+                    <!-- Assigned assessments will be loaded here -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Assessment Interface -->
+        <div id="assessmentInterface" class="fullscreen-mode">
+            <div class="fullscreen-header">
+                <div>
+                    <h2 id="assessmentTitle">Assessment Title</h2>
+                    <div style="font-size: 12px; opacity: 0.8;" id="assessmentInfo">Category • Round • Duration</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div class="timer-container" id="timerDisplay">30:00</div>
+                    <button class="btn btn-outline" onclick="exitFullscreenAssessment()" style="color: white; border-color: white;">Exit Assessment</button>
+                </div>
             </div>
-        </header>
-        <div class="practice-grid">
-            <article class="practice-card"><span>🧠</span>
-                <h2>Aptitude Practice</h2>
-                <p>Quantitative aptitude, logical reasoning and verbal practice.</p><button class="btn btn-primary"
-                    onclick="demoAction('Aptitude Practice')">Start Practice</button>
-            </article>
-            <article class="practice-card"><span>💻</span>
-                <h2>Coding Practice</h2>
-                <p>Arrays, strings, searching, sorting and placement coding questions.</p><button
-                    class="btn btn-primary" onclick="demoAction('Coding Practice')">Start Practice</button>
-            </article>
-            <article class="practice-card"><span>🎯</span>
-                <h2>Technical Quiz</h2>
-                <p>Quick revision of DBMS, OS, OOP, CN and programming fundamentals.</p><button class="btn btn-primary"
-                    onclick="demoAction('Technical Quiz')">Start Quiz</button>
-            </article>
-            <article class="practice-card"><span>🎤</span>
-                <h2>Interview Practice</h2>
-                <p>HR questions and technical interview preparation.</p><button class="btn btn-primary"
-                    onclick="demoAction('Interview Practice')">Start Practice</button>
-            </article>
+
+            <div style="padding: 20px; max-width: 1200px; margin: 0 auto;">
+                <!-- Student Info -->
+                <div class="assessment-info-grid">
+                    <div class="assessment-info-item"><b>Student:</b> <span id="studentName">Kavi</span></div>
+                    <div class="assessment-info-item"><b>Register No:</b> <span id="registerNumber">22CS001</span></div>
+                    <div class="assessment-info-item"><b>Department:</b> <span id="studentDept">CSE</span></div>
+                    <div class="assessment-info-item"><b>Assessment:</b> <span id="assessmentName">Aptitude Practice</span></div>
+                    <div class="assessment-info-item"><b>Category:</b> <span id="assessmentCategory">Aptitude</span></div>
+                    <div class="assessment-info-item"><b>Round:</b> <span id="assessmentRound">Round 1</span></div>
+                    <div class="assessment-info-item"><b>Status:</b> <span id="assessmentStatus">In Progress</span></div>
+                    <div class="assessment-info-item"><b>Questions:</b> <span id="totalQuestions">20</span></div>
+                </div>
+
+                <!-- Status Summary -->
+                <div class="status-summary">
+                    <div class="status-item">
+                        <div class="status-count" id="answeredCount">0</div>
+                        <div class="status-label">Answered</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-count" id="unansweredCount">20</div>
+                        <div class="status-label">Unanswered</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-count" id="markedCount">0</div>
+                        <div class="status-label">Marked</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-count" id="currentQuestion">1</div>
+                        <div class="status-label">Current</div>
+                    </div>
+                </div>
+
+                <!-- Question Navigation -->
+                <div class="question-navigation" id="questionNav">
+                    <!-- Question navigation buttons will be generated here -->
+                </div>
+
+                <!-- Current Question -->
+                <div class="question-container" id="currentQuestionContainer">
+                    <div class="question-header">
+                        <div class="question-number">Question <span id="questionNumber">1</span> of <span id="questionTotal">20</span></div>
+                        <div class="question-type" id="questionType">MCQ</div>
+                    </div>
+                    <div class="question-text" id="questionText">
+                        Question text will appear here...
+                    </div>
+                    
+                    <!-- MCQ Options -->
+                    <div class="mcq-options" id="mcqOptions" style="display: none;">
+                        <!-- MCQ options will be generated here -->
+                    </div>
+
+                    <!-- Coding Editor -->
+                    <div id="codingEditor" style="display: none;">
+                        <div class="code-editor-container">
+                            <div class="code-editor-header">
+                                <span>📝 Code Editor</span>
+                                <select class="language-selector" id="languageSelector">
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="python">Python</option>
+                                    <option value="java">Java</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="c">C</option>
+                                </select>
+                            </div>
+                            <textarea id="codeEditor"></textarea>
+                        </div>
+                        <div class="test-cases">
+                            <h4>Test Cases</h4>
+                            <div id="testCasesContainer">
+                                <!-- Test cases will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Written Answer -->
+                    <div id="writtenAnswer" style="display: none;">
+                        <textarea id="answerTextarea" placeholder="Type your answer here..." style="width: 100%; height: 200px; padding: 15px; border: 1px solid #dfebe4; border-radius: 8px; font-family: inherit; font-size: 14px;"></textarea>
+                    </div>
+                </div>
+
+                <!-- Assessment Controls -->
+                <div class="assessment-controls">
+                    <div>
+                        <button class="btn btn-outline" onclick="markForReview()">📍 Mark for Review</button>
+                        <button class="btn btn-outline" onclick="clearResponse()">🗑️ Clear Response</button>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-outline" onclick="previousQuestion()" id="prevBtn">← Previous</button>
+                        <button class="btn btn-outline" onclick="nextQuestion()" id="nextBtn">Next →</button>
+                        <button class="btn btn-primary" onclick="submitAssessment()" id="submitBtn">Submit Assessment</button>
+                    </div>
+                </div>
+
+                <!-- Camera Monitoring Warning -->
+                <div class="warning-banner" id="cameraWarning" style="display: none;">
+                    ⚠️ Camera monitoring is active. Keep your face visible to the camera.
+                </div>
+            </div>
         </div>
     </main>
-    <script src="script.js"></script>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal" style="display: none;">
+        <div class="modal-card" style="width: 400px;">
+            <h2 id="confirmationTitle">Confirm Submission</h2>
+            <p id="confirmationMessage">Are you sure you want to submit the assessment?</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-outline" onclick="closeConfirmation()" style="flex: 1;">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmSubmission()" style="flex: 1;" id="confirmBtn">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/clike/clike.min.js"></script>
+    <script src="assessment.js"></script>
 </body>
 
 </html>

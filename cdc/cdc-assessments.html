@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>PlacementPro | CDC Assessment Management</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .assessment-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e3ece7;
+            padding-bottom: 15px;
+        }
+        .assessment-tab {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e3ece7;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .assessment-tab.active {
+            background: #0d8b55;
+            color: white;
+            border-color: #0d8b55;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .assessment-card {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .assessment-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .meta-item {
+            background: #f5f9f7;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #647c70;
+        }
+        .assessment-status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-draft { background: #e3ece7; color: #647c70; }
+        .status-published { background: #d4edda; color: #155724; }
+        .status-active { background: #cce5ff; color: #004085; }
+        .status-completed { background: #d1ecf1; color: #0c5460; }
+        .assessment-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            color: #647c70;
+        }
+        .form-section {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .form-section-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e3ece7;
+        }
+        .form-section-header h3 {
+            color: #193f2f;
+            margin-bottom: 5px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #193f2f;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dfebe4;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .eligibility-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .eligibility-tag {
+            background: #f5f9f7;
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .student-selection {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dfebe4;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        .student-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .student-checkbox:last-child {
+            border-bottom: none;
+        }
+        .question-preview {
+            background: #f8f9fa;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .question-preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .question-type-badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .badge-mcq { background: #d4edda; color: #155724; }
+        .badge-coding { background: #cce5ff; color: #004085; }
+        .badge-written { background: #fff3cd; color: #856404; }
+        .round-management {
+            background: #f8f9fa;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .round-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .round-questions {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e3ece7;
+        }
+        .question-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .question-chip {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+
+<body class="app-body" data-role="cdc">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="app-main">
+        <header class="topbar">
+            <div><span class="eyebrow">CDC PORTAL / ASSESSMENT MANAGEMENT</span>
+                <h1>Assessment Management</h1>
+            </div>
+            <div class="top-actions">
+                <button class="icon-btn">🔔<i>5</i></button>
+                <div class="user-mini"><span class="cdc-avatar">C</span>
+                    <div><b>CDC Admin</b><small>Placement Cell</small></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="assessment-tabs">
+            <div class="assessment-tab active" onclick="switchTab('create')">➕ Create Assessment</div>
+            <div class="assessment-tab" onclick="switchTab('manage')">📋 Manage Assessments</div>
+            <div class="assessment-tab" onclick="switchTab('rounds')">🔄 Round Management</div>
+            <div class="assessment-tab" onclick="switchTab('reports')">📊 Assessment Reports</div>
+        </div>
+
+        <!-- Create Assessment Tab -->
+        <div id="createTab" class="tab-content active">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>CREATE NEW ASSESSMENT</span>
+                        <h2>Assessment Configuration</h2>
+                    </div>
+                </div>
+
+                <form id="assessmentForm" onsubmit="createAssessment(event)">
+                    <!-- Basic Information -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>📝 Basic Information</h3>
+                            <small>Configure assessment title, description, and category</small>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Assessment Title *</label>
+                                <input type="text" name="title" placeholder="Eg: Aptitude Assessment - Round 1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Assessment Category *</label>
+                                <select name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="aptitude">Aptitude</option>
+                                    <option value="coding">Coding</option>
+                                    <option value="technical">Technical</option>
+                                    <option value="logical">Logical Reasoning</option>
+                                    <option value="verbal">Verbal Ability</option>
+                                    <option value="mock">Mock Placement Test</option>
+                                    <option value="company">Company-Specific Assessment</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Company Name (Optional)</label>
+                                <input type="text" name="company" placeholder="Eg: Google, Amazon, Microsoft">
+                            </div>
+                            <div class="form-group">
+                                <label>Round Selection *</label>
+                                <select name="roundNumber" id="roundSelection" required onchange="updateRoundDetails()">
+                                    <option value="">Select Round</option>
+                                    <option value="new">+ Create New Round</option>
+                                    <!-- Existing rounds will be populated by JavaScript -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Round Name *</label>
+                                <input type="text" name="roundName" id="roundNameInput" placeholder="Eg: Aptitude Round, Coding Round" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Assessment Description</label>
+                            <textarea name="description" placeholder="Describe the assessment purpose, topics covered, and expectations..."></textarea>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Expected Skills</label>
+                                <input type="text" name="expectedSkills" placeholder="Eg: Problem Solving, Algorithms, DBMS">
+                            </div>
+                            <div class="form-group">
+                                <label>Topics Covered</label>
+                                <input type="text" name="topicsCovered" placeholder="Eg: Arrays, Strings, Sorting, OOP">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assessment Configuration -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>⚙️ Assessment Configuration</h3>
+                            <small>Set duration, marks, and scheduling</small>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Difficulty Level *</label>
+                                <select name="difficulty" required>
+                                    <option value="easy">Easy</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="hard">Hard</option>
+                                    <option value="expert">Expert</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Total Questions *</label>
+                                <input type="number" name="totalQuestions" min="1" max="100" value="20" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Total Marks *</label>
+                                <input type="number" name="totalMarks" min="1" max="500" value="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Duration (Minutes) *</label>
+                                <input type="number" name="duration" min="10" max="180" value="30" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Passing Marks (%)</label>
+                                <input type="number" name="passingMarks" min="0" max="100" value="40">
+                            </div>
+                            <div class="form-group">
+                                <label>Maximum Attempts</label>
+                                <input type="number" name="maxAttempts" min="1" max="5" value="1">
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Start Date *</label>
+                                <input type="date" name="startDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Start Time *</label>
+                                <input type="time" name="startTime" required>
+                            </div>
+                            <div class="form-group">
+                                <label>End Date *</label>
+                                <input type="date" name="endDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>End Time *</label>
+                                <input type="time" name="endTime" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Eligibility Criteria -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>🎯 Eligibility Criteria</h3>
+                            <small>Define who can take this assessment</small>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Eligible Department</label>
+                                <select name="eligibleDepartment" multiple style="height: 120px;">
+                                    <option value="all">All Departments</option>
+                                    <option value="cse">CSE</option>
+                                    <option value="it">IT</option>
+                                    <option value="aiml">AIML</option>
+                                    <option value="ece">ECE</option>
+                                    <option value="eee">EEE</option>
+                                    <option value="mech">Mechanical</option>
+                                    <option value="civil">Civil</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Eligible Year</label>
+                                <select name="eligibleYear" multiple style="height: 120px;">
+                                    <option value="all">All Years</option>
+                                    <option value="1">I Year</option>
+                                    <option value="2">II Year</option>
+                                    <option value="3">III Year</option>
+                                    <option value="4">IV Year</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Eligible Section</label>
+                                <select name="eligibleSection" multiple style="height: 120px;">
+                                    <option value="all">All Sections</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Minimum CGPA (Optional)</label>
+                            <input type="number" name="minCGPA" min="0" max="10" step="0.1" placeholder="Eg: 7.5">
+                        </div>
+                    </div>
+
+                    <!-- Question Selection -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>❓ Question Selection</h3>
+                            <small>Select questions from the question bank</small>
+                        </div>
+                        <div id="questionSelection">
+                            <div class="empty-state">
+                                <p>Loading questions from question bank...</p>
+                                <button type="button" class="btn btn-outline" onclick="loadQuestionBank()">Browse Question Bank</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>📋 Assessment Instructions</h3>
+                            <small>Provide instructions for students</small>
+                        </div>
+                        <div class="form-group">
+                            <textarea name="instructions" rows="4" placeholder="Enter assessment instructions...">1. Read all questions carefully before answering.
+2. Each question carries marks as indicated.
+3. For coding questions, test cases will be evaluated.
+4. Do not switch tabs or windows during the assessment.
+5. Keep your camera on throughout the assessment.</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="button" class="btn btn-outline" onclick="saveAsDraft()">💾 Save as Draft</button>
+                        <button type="submit" class="btn btn-primary">🚀 Publish Assessment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Manage Assessments Tab -->
+        <div id="manageTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>MANAGE ASSESSMENTS</span>
+                        <h2>All Assessments</h2>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="statusFilter" onchange="filterAssessments()">
+                            <option value="all">All Status</option>
+                            <option value="draft">Draft</option>
+                            <option value="published">Published</option>
+                            <option value="active">Active</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                        <select id="categoryFilter" onchange="filterAssessments()">
+                            <option value="all">All Categories</option>
+                            <option value="aptitude">Aptitude</option>
+                            <option value="coding">Coding</option>
+                            <option value="technical">Technical</option>
+                            <option value="mock">Mock Test</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="assessmentsList">
+                    <!-- Assessments will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Round Management Tab -->
+        <div id="roundsTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>ROUND MANAGEMENT</span>
+                        <h2>Placement Process Rounds</h2>
+                    </div>
+                    <button class="btn btn-primary" onclick="createNewRound()">➕ Add New Round</button>
+                </div>
+                <div id="roundsList">
+                    <!-- Rounds will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reportsTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>ASSESSMENT REPORTS</span>
+                        <h2>Performance Analytics</h2>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="date" id="reportStartDate">
+                        <input type="date" id="reportEndDate">
+                        <button class="btn btn-outline" onclick="generateReport()">Generate Report</button>
+                    </div>
+                </div>
+                <div id="reportContent">
+                    <!-- Reports will be generated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Round Configuration Modal -->
+    <div id="roundConfigModal" class="modal" style="display: none;">
+        <div class="modal-card" style="width: 700px; max-height: 80vh; overflow-y: auto;">
+            <button class="close" onclick="closeRoundConfig()">×</button>
+            <h2 id="roundModalTitle">Configure Round</h2>
+            
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h3>📋 Round Configuration</h3>
+                    <small>Configure round details and progression rules</small>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Round Name *</label>
+                        <input type="text" id="roundName" placeholder="Eg: Aptitude Round, Coding Round" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Round Number *</label>
+                        <select id="roundNumber" required>
+                            <option value="1">Round 1</option>
+                            <option value="2">Round 2</option>
+                            <option value="3">Round 3</option>
+                            <option value="4">Round 4</option>
+                            <option value="5">Round 5</option>
+                            <option value="6">Final Round</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Round Description</label>
+                    <textarea id="roundDescription" rows="3" placeholder="Describe the round purpose, skills tested, and expectations..."></textarea>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Round Type *</label>
+                        <select id="roundType" required>
+                            <option value="aptitude">Aptitude</option>
+                            <option value="coding">Coding</option>
+                            <option value="technical">Technical</option>
+                            <option value="interview">Interview</option>
+                            <option value="case_study">Case Study</option>
+                            <option value="group_discussion">Group Discussion</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration (Minutes) *</label>
+                        <input type="number" id="roundDuration" min="10" max="180" value="30" required>
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Difficulty Level *</label>
+                        <select id="roundDifficulty" required>
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                            <option value="expert">Expert</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Passing Percentage *</label>
+                        <input type="number" id="roundPassingPercent" min="0" max="100" value="40" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessment Selection -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h3>📝 Assign Assessments</h3>
+                    <small>Select assessments for this round</small>
+                </div>
+                <div id="roundAssessmentsList" style="max-height: 200px; overflow-y: auto; border: 1px solid #dfebe4; border-radius: 5px; padding: 10px;">
+                    <!-- Assessments will be listed here -->
+                </div>
+                <div style="margin-top: 10px;">
+                    <button type="button" class="btn btn-outline" onclick="addAssessmentToRound()">+ Add Assessment</button>
+                </div>
+            </div>
+
+            <!-- Round Progression Rules -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h3>🔄 Progression Rules</h3>
+                    <small>Configure rules for advancing to next round</small>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Minimum Score Required</label>
+                        <input type="number" id="minScore" min="0" max="100" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Time Limit (Optional)</label>
+                        <input type="number" id="timeLimit" min="0" placeholder="Seconds">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Required Skills</label>
+                    <input type="text" id="requiredSkills" placeholder="Eg: Problem Solving, Algorithms, DBMS">
+                </div>
+                <div class="form-group">
+                    <label>Round Instructions</label>
+                    <textarea id="roundInstructions" rows="3" placeholder="Special instructions for this round...">1. Read all questions carefully.
+2. Keep camera on throughout the round.
+3. No external resources allowed.
+4. Submit before time expires.</textarea>
+                </div>
+            </div>
+
+            <!-- Company Specific Configuration -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h3>🏢 Company Specific (Optional)</h3>
+                    <small>Configure company-specific round settings</small>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Company Name</label>
+                        <input type="text" id="companyName" placeholder="Eg: Google, Amazon">
+                    </div>
+                    <div class="form-group">
+                        <label>Job Role</label>
+                        <input type="text" id="jobRole" placeholder="Eg: Software Engineer, Data Analyst">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Company-Specific Topics</label>
+                    <input type="text" id="companyTopics" placeholder="Eg: Google - Search Algorithms, Amazon - AWS">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-outline" onclick="closeRoundConfig()" style="flex: 1;">Cancel</button>
+                <button class="btn btn-primary" onclick="saveRoundConfig()" style="flex: 1;" id="saveRoundBtn">Save Round</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="cdc-assessments.js"></script>
+</body>
+
+</html>

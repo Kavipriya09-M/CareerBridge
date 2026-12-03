@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>PlacementPro | CDC Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../style.css">
 </head>
 
 <body class="app-body" data-role="cdc">
@@ -34,6 +34,10 @@
             <div class="stat-card"><span class="stat-icon purple">🏢</span>
                 <div><small>Placement Drives</small><b>18</b></div>
             </div>
+            <a href="cdc-malpractice.html" class="stat-card" style="text-decoration: none; color: inherit;">
+                <span class="stat-icon" style="background: #fee2e2; color: #dc2626;">🚨</span>
+                <div><small>Malpractice Incidents</small><b id="malpracticeCount">0</b></div>
+            </a>
         </section>
         <section class="panel">
             <div class="panel-head">
@@ -57,46 +61,76 @@
                     </div>
                 </div>
                 <form id="taskForm" class="task-form" onsubmit="createTask(event)">
-                    <label>Task Title</label><input name="title" placeholder="Eg: Aptitude Assessment - Level 1"
-                        required>
+                    <label>Task Title</label><input name="title" placeholder="Eg: Aptitude Assessment - Level 1" required>
                     <div class="form-row">
                         <div><label>Task Type</label><select name="type">
-                                <option>Aptitude Test</option>
-                                <option>Coding Challenge</option>
-                                <option>Technical Quiz</option>
-                                <option>Verbal Test</option>
-                                <option>Mock Interview</option>
+                                <option value="Aptitude Test">Aptitude Test</option>
+                                <option value="Coding Challenge">Coding Challenge</option>
+                                <option value="Technical Quiz">Technical Quiz</option>
+                                <option value="Verbal Test">Verbal Test</option>
+                                <option value="Mock Interview">Mock Interview</option>
                             </select></div>
                         <div><label>Target Year</label><select name="year">
-                                <option>II Year</option>
-                                <option selected>III Year</option>
-                                <option>IV Year</option>
+                                <option value="II Year">II Year</option>
+                                <option value="III Year" selected>III Year</option>
+                                <option value="IV Year">IV Year</option>
+                                <option value="All Years">All Years</option>
                             </select></div>
                     </div>
                     <div class="form-row">
                         <div><label>Department</label><select name="department">
-                                <option>All Departments</option>
-                                <option>CSE</option>
-                                <option>IT</option>
-                                <option>AIML</option>
-                                <option>ECE</option>
+                                <option value="All Departments">All Departments</option>
+                                <option value="CSE">CSE</option>
+                                <option value="IT">IT</option>
+                                <option value="AIML">AIML</option>
+                                <option value="ECE">ECE</option>
                             </select></div>
                         <div><label>Section</label><select name="section">
-                                <option>All Sections</option>
-                                <option>A</option>
-                                <option>B</option>
-                                <option>C</option>
+                                <option value="All Sections">All Sections</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
                             </select></div>
+                    </div>
+                    
+                    <!-- Assessment Scheduling -->
+                    <div class="form-section-header">
+                        <h3>📅 Assessment Scheduling (Optional)</h3>
+                        <small>Schedule a timed assessment with specific start time</small>
                     </div>
                     <div class="form-row">
+                        <div><label>Assessment Date</label><input name="assessmentDate" type="date"></div>
+                        <div><label>Start Time</label><input name="assessmentStartTime" type="time"></div>
+                    </div>
+                    <div class="form-row">
+                        <div><label>End Time</label><input name="assessmentEndTime" type="time"></div>
                         <div><label>Deadline</label><input name="deadline" type="date" required></div>
-                        <div><label>Duration</label><select name="duration">
-                                <option>20 Minutes</option>
-                                <option>30 Minutes</option>
-                                <option>60 Minutes</option>
-                                <option>90 Minutes</option>
+                    </div>
+                    <div class="form-row">
+                        <div><label>Duration</label><select name="duration" required>
+                                <option value="20 Minutes">20 Minutes</option>
+                                <option value="30 Minutes" selected>30 Minutes</option>
+                                <option value="60 Minutes">60 Minutes</option>
+                                <option value="90 Minutes">90 Minutes</option>
                             </select></div>
                     </div>
+                    
+                    <!-- Question Management -->
+                    <div class="form-section-header">
+                        <h3>❓ Assessment Questions</h3>
+                        <small>Add multiple choice, coding, and written answer questions</small>
+                    </div>
+                    
+                    <div id="questionsContainer" class="questions-container">
+                        <!-- Questions will be rendered here by JavaScript -->
+                    </div>
+                    
+                    <div class="question-actions">
+                        <button type="button" onclick="addQuestion('mcq')" class="btn btn-outline">+ Add MCQ</button>
+                        <button type="button" onclick="addQuestion('coding')" class="btn btn-outline">+ Add Coding Question</button>
+                        <button type="button" onclick="addQuestion('written')" class="btn btn-outline">+ Add Written Question</button>
+                    </div>
+                    
                     <button class="btn btn-primary full" type="submit">+ Assign Task</button>
                 </form>
             </div>
@@ -110,7 +144,47 @@
             </div>
         </section>
     </main>
-    <script src="script.js"></script>
+    <script src="../script.js"></script>
+    <script src="cdc-tasks.js"></script>
+    <script>
+        // Load malpractice count on CDC dashboard
+        async function loadMalpracticeCount() {
+            try {
+                const token = localStorage.getItem('jwt');
+                if (!token) return;
+                
+                const response = await fetch('http://localhost:5000/api/malpractice/dashboard', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        const pendingCount = data.data.counts?.pending || 0;
+                        document.getElementById('malpracticeCount').textContent = pendingCount;
+                        
+                        // Update badge on notification icon if there are pending reviews
+                        if (pendingCount > 0) {
+                            const notificationBtn = document.querySelector('.icon-btn');
+                            if (notificationBtn) {
+                                const badge = notificationBtn.querySelector('i');
+                                if (badge) {
+                                    badge.textContent = parseInt(badge.textContent) + pendingCount;
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load malpractice count:', error);
+            }
+        }
+        
+        // Load malpractice count when page loads
+        document.addEventListener('DOMContentLoaded', loadMalpracticeCount);
+    </script>
 </body>
 
 </html>

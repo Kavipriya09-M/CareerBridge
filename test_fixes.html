@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerBridge - Fix Verification Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f4f8f5;
+            color: #163d2d;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #dfebe4;
+            box-shadow: 0 10px 30px rgba(24, 90, 58, 0.1);
+        }
+        h1 {
+            color: #0d8b55;
+            border-bottom: 2px solid #e0f5e8;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #0d8b55;
+            margin-top: 30px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e0f5e8;
+        }
+        .test-section {
+            margin: 25px 0;
+            padding: 20px;
+            border: 1px solid #e3ece7;
+            border-radius: 10px;
+            background: #f8fbf9;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .success {
+            background: #e0f5e8;
+            color: #0d8b55;
+            border: 1px solid #a6d5b9;
+        }
+        .error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #f5c6c6;
+        }
+        .warning {
+            background: #fff8e6;
+            color: #92680a;
+            border: 1px solid #e8d590;
+        }
+        .info {
+            background: #e6f2f8;
+            color: #347ca5;
+            border: 1px solid #a6d5b9;
+        }
+        .test-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #0d8b55;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+        button:hover {
+            background: #087044;
+        }
+        button:disabled {
+            background: #a6d5b9;
+            cursor: not-allowed;
+        }
+        button.secondary {
+            background: #e0f5e8;
+            color: #0d8b55;
+            border: 1px solid #a6d5b9;
+        }
+        button.secondary:hover {
+            background: #c3e0d0;
+        }
+        .log {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        .camera-preview {
+            width: 320px;
+            height: 240px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-ok { background: #0d8b55; }
+        .status-error { background: #ef4444; animation: pulse 1s infinite; }
+        .status-warning { background: #c58613; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .code {
+            background: #f8faf9;
+            border: 1px solid #dce8e1;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 CareerBridge Fix Verification Test</h1>
+        <p>This page tests all the fixes made to the camera initialization and assessment start functionality.</p>
+        
+        <div class="test-section">
+            <h2>1. Backend Connectivity Test</h2>
+            <div class="test-item">
+                <p>Testing connection to backend API server...</p>
+                <button onclick="testBackendConnectivity()">Test Backend</button>
+                <div id="backendResult" class="test-result"></div>
+                <div class="log" id="backendLog"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. Authentication Test</h2>
+            <div class="test-item">
+                <p>Testing student login and token retrieval...</p>
+                <button onclick="testAuthentication()">Test Login</button>
+                <div id="authResult" class="test-result"></div>
+                <div class="log" id="authLog"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. Task Data Loading Test</h2>
+            <div class="test-item">
+                <p>Testing task data retrieval from backend...</p>
+                <button onclick="testTaskLoading()">Load Tasks</button>
+                <div id="taskResult" class="test-result"></div>
+                <div class="log" id="taskLog"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>4. Camera Initialization Test</h2>
+            <div class="test-item">
+                <p>Testing camera access and preview functionality...</p>
+                <button onclick="testCamera()">Test Camera</button>
+                <button onclick="stopCamera()" class="secondary">Stop Camera</button>
+                <div id="cameraResult" class="test-result"></div>
+                <div class="camera-preview" id="cameraPreview">
+                    <div style="color: white; text-align: center; padding-top: 100px;">Camera preview will appear here</div>
+                </div>
+                <div class="log" id="cameraLog"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>5. Assessment Start Test</h2>
+            <div class="test-item">
+                <p>Testing assessment start API and transition...</p>
+                <button onclick="testAssessmentStart()" id="startTestBtn">Test Assessment Start</button>
+                <div id="assessmentResult" class="test-result"></div>
+                <div class="log" id="assessmentLog"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>6. Error Handling Test</h2>
+            <div class="test-item">
+                <p>Testing error scenarios and recovery...</p>
+                <button onclick="testErrorHandling()" class="secondary">Test Error Scenarios</button>
+                <div id="errorResult" class="test-result"></div>
+                <div class="log" id="errorLog"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>7. Fix Summary</h2>
+            <div class="test-item">
+                <div id="summaryResult" class="test-result info">
+                    <strong>Fixes Implemented:</strong>
+                    <ul>
+                        <li>✅ Camera preview display and video playback</li>
+                        <li>✅ Task data loading and placeholder values</li>
+                        <li>✅ Assessment start transition and error handling</li>
+                        <li>✅ Loading states and user feedback</li>
+                        <li>✅ Grace period enforcement</li>
+                        <li>✅ Comprehensive error recovery</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>8. Next Steps</h2>
+            <div class="test-item">
+                <p>After verification, test the actual assessment page:</p>
+                <div class="code">
+                    // Sample assessment URL structure:<br>
+                    // http://localhost:5000/student/student-assessment.html?taskId=[TASK_ID]<br><br>
+                    // To get a task ID:<br>
+                    // 1. Login as student@placementpro.com / student123<br>
+                    // 2. Go to Tasks page<br>
+                    // 3. Click on a task to get the taskId from URL
+                </div>
+                <button onclick="window.open('http://localhost:5000', '_blank')">Open CareerBridge</button>
+                <button onclick="window.open('http://localhost:5000/debug_test.html', '_blank')" class="secondary">Open Debug Test</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:5000';
+        let testMediaStream = null;
+        let testToken = null;
+        let testTaskId = null;
+        
+        // Helper functions
+        function logTo(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️';
+            const line = `[${timestamp}] ${prefix} ${message}`;
+            
+            element.innerHTML += line + '\n';
+            element.scrollTop = element.scrollHeight;
+        }
+        
+        function clearLog(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) element.innerHTML = '';
+        }
+        
+        function setResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            element.innerHTML = message;
+            element.className = 'test-result ' + type;
+        }
+        
+        // Test 1: Backend Connectivity
+        async function testBackendConnectivity() {
+            clearLog('backendLog');
+            setResult('backendResult', 'Testing backend connection...', 'info');
+            
+            try {
+                logTo('backendLog', 'Testing connection to ' + API_URL);
+                
+                const response = await fetch(API_URL + '/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'student@placementpro.com',
+                        password: 'student123',
+                        role: 'student'
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    testToken = data.token;
+                    logTo('backendLog', 'Backend connected successfully!', 'success');
+                    logTo('backendLog', 'Token received: ' + data.token.substring(0, 20) + '...', 'info');
+                    setResult('backendResult', '✅ Backend is running and responsive', 'success');
+                } else {
+                    logTo('backendLog', 'Backend responded with error: ' + response.status, 'error');
+                    setResult('backendResult', '❌ Backend error: HTTP ' + response.status, 'error');
+                }
+            } catch (error) {
+                logTo('backendLog', 'Connection failed: ' + error.message, 'error');
+                setResult('backendResult', '❌ Cannot connect to backend: ' + error.message, 'error');
+            }
+        }
+        
+        // Test 2: Authentication
+        async function testAuthentication() {
+            if (!testToken) {
+                setResult('authResult', '❌ Please test backend connectivity first', 'error');
+                return;
+            }
+            
+            clearLog('authLog');
+            setResult('authResult', 'Testing authentication...', 'info');
+            
+            try {
+                logTo('authLog', 'Testing token validity...');
+                
+                const response = await fetch(API_URL + '/api/auth/me', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + testToken
+                    }
+                });
+                
+                if (response.ok) {
+                    const user = await response.json();
+                    logTo('authLog', 'Authenticated as: ' + user.name + ' (' + user.email + ')', 'success');
+                    logTo('authLog', 'Role: ' + user.role + ', Department: ' + user.department, 'info');
+                    setResult('authResult', '✅ Authentication successful', 'success');
+                } else {
+                    logTo('authLog', 'Authentication failed: ' + response.status, 'error');
+                    setResult('authResult', '❌ Authentication failed', 'error');
+                }
+            } catch (error) {
+                logTo('authLog', 'Auth test error: ' + error.message, 'error');
+                setResult('authResult', '❌ Auth test failed', 'error');
+            }
+        }
+        
+        // Test 3: Task Loading
+        async function testTaskLoading() {
+            if (!testToken) {
+                setResult('taskResult', '❌ Please authenticate first', 'error');
+                return;
+            }
+            
+            clearLog('taskLog');
+            setResult('taskResult', 'Loading tasks...', 'info');
+            
+            try {
+                logTo('taskLog', 'Fetching tasks from backend...');
+                
+                const response = await fetch(API_URL + '/api/tasks', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + testToken
+                    }
+                });
+                
+                if (response.ok) {
+                    const tasks = await response.json();
+                    logTo('taskLog', 'Found ' + tasks.length + ' tasks', 'success');
+                    
+                    if (tasks.length > 0) {
+                        testTaskId = tasks[0]._id;
+                        const task = tasks[0];
+                        
+                        logTo('taskLog', 'Sample task:', 'info');
+                        logTo('taskLog', '  Title: ' + task.title, 'info');
+                        logTo('taskLog', '  Type: ' + task.type, 'info');
+                        logTo('taskLog', '  Questions: ' + (task.questions?.length || 0), 'info');
+                        logTo('taskLog', '  Duration: ' + (task.durationMinutes || 30) + ' minutes', 'info');
+                        logTo('taskLog', '  Monitoring: ' + (task.monitoringRequired ? 'Yes' : 'No'), 'info');
+                        
+                        if (task.assessmentDate) {
+                            logTo('taskLog', '  Scheduled: ' + new Date(task.assessmentDate).toLocaleDateString() + ' at ' + task.assessmentStartTime, 'info');
+                        }
+                        
+                        setResult('taskResult', `✅ Loaded ${tasks.length} tasks. Sample task: "${task.title}"`, 'success');
+                    } else {
+                        setResult('taskResult', '⚠️ No tasks found. Create tasks as CDC admin.', 'warning');
+                    }
+                } else {
+                    logTo('taskLog', 'Task loading failed: ' + response.status, 'error');
+                    setResult('taskResult', '❌ Task loading failed', 'error');
+                }
+            } catch (error) {
+                logTo('taskLog', 'Task test error: ' + error.message, 'error');
+                setResult('taskResult', '❌ Task test failed', 'error');
+            }
+        }
+        
+        // Test 4: Camera Initialization
+        async function testCamera() {
+            clearLog('cameraLog');
+            setResult('cameraResult', 'Testing camera access...', 'info');
+            
+            const preview = document.getElementById('cameraPreview');
+            preview.innerHTML = '<div style="color: white; text-align: center; padding-top: 100px;">Initializing camera...</div>';
+            
+            // Check if browser supports mediaDevices
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setResult('cameraResult', '❌ Camera API not supported in this browser', 'error');
+                logTo('cameraLog', 'MediaDevices API not available', 'error');
+                return;
+            }
+            
+            logTo('cameraLog', 'Requesting camera access...', 'info');
+            
+            try {
+                // Stop existing stream if any
+                if (testMediaStream) {
+                    testMediaStream.getTracks().forEach(track => track.stop());
+                }
+                
+                // Request camera access
+                testMediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 320, min: 160 },
+                        height: { ideal: 240, min: 120 },
+                        facingMode: 'user'
+                    },
+                    audio: false
+                });
+                
+                logTo('cameraLog', 'Camera access granted', 'success');
+                
+                // Create video element
+                const video = document.createElement('video');
+                video.width = 320;
+                video.height = 240;
+                video.autoplay = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.srcObject = testMediaStream;
+                
+                // Clear preview and add video
+                preview.innerHTML = '';
+                preview.appendChild(video);
+                
+                // Wait for video to play
+                video.onplaying = () => {
+                    logTo('cameraLog', 'Camera video playing successfully', 'success');
+                    setResult('cameraResult', '✅ Camera working! Live preview active.', 'success');
+                };
+                
+                video.onerror = (err) => {
+                    logTo('cameraLog', 'Video playback error: ' + err, 'error');
+                    setResult('cameraResult', '❌ Video playback failed', 'error');
+                };
+                
+                // Monitor camera track
+                const videoTrack = testMediaStream.getVideoTracks()[0];
+                if (videoTrack) {
+                    logTo('cameraLog', 'Camera track: ' + videoTrack.label, 'info');
+                    logTo('cameraLog', 'Ready state: ' + videoTrack.readyState, 'info');
+                    
+                    videoTrack.addEventListener('ended', () => {
+                        logTo('cameraLog', 'Camera track ended', 'warning');
+                        setResult('cameraResult', '⚠️ Camera disconnected', 'warning');
+                    });
+                }
+                
+            } catch (error) {
+                logTo('cameraLog', 'Camera error: ' + error.name + ' - ' + error.message, 'error');
+                
+                let errorMessage = 'Camera access failed: ';
+                if (error.name === 'NotAllowedError') {
+                    errorMessage += 'Permission denied by user';
+                } else if (error.name === 'NotFoundError') {
+                    errorMessage += 'No camera found';
+                } else if (error.name === 'NotReadableError') {
+                    errorMessage += 'Camera in use by another application';
+                } else if (error.name === 'OverconstrainedError') {
+                    errorMessage += 'Camera constraints cannot be met';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                setResult('cameraResult', '❌ ' + errorMessage, 'error');
+                
+                // Show instructions
+                preview.innerHTML = `
+                    <div style="color: white; text-align: center; padding: 20px;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">📹</div>
+                        <h3 style="color: #ef4444;">Camera Error</h3>
+                        <p style="color: #aaa; font-size: 12px;">${errorMessage}</p>
+                        <p style="color: #777; font-size: 11px; margin-top: 15px;">
+                            Try:<br>
+                            1. Check camera connection<br>
+                            2. Allow camera permission<br>
+                            3. Refresh page<br>
+                            4. Try different browser
+                        </p>
+                    </div>
+                `;
+            }
+        }
+        
+        function stopCamera() {
+            if (testMediaStream) {
+                testMediaStream.getTracks().forEach(track => track.stop());
+                testMediaStream = null;
+                logTo('cameraLog', 'Camera stopped', 'info');
+                setResult('cameraResult', 'Camera stopped', 'info');
+                
+                const preview = document.getElementById('cameraPreview');
+                preview.innerHTML = '<div style="color: white; text-align: center; padding-top: 100px;">Camera stopped</div>';
+            }
+        }
+        
+        // Test 5: Assessment Start
+        async function testAssessmentStart() {
+            if (!testToken || !testTaskId) {
+                setResult('assessmentResult', '❌ Please complete previous tests first', 'error');
+                return;
+            }
+            
+            clearLog('assessmentLog');
+            setResult('assessmentResult', 'Testing assessment start...', 'info');
+            
+            const startBtn = document.getElementById('startTestBtn');
+            if (startBtn) {
+                startBtn.disabled = true;
+                startBtn.textContent = 'Testing...';
+            }
+            
+            try {
+                logTo('assessmentLog', 'Sending assessment start request...', 'info');
+                
+                const response = await fetch(API_URL + '/api/assessments/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + testToken
+                    },
+                    body: JSON.stringify({ taskId: testTaskId })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    logTo('assessmentLog', 'Assessment started successfully!', 'success');
+                    logTo('assessmentLog', 'Assessment ID: ' + data.assessmentId, 'info');
+                    logTo('assessmentLog', 'Duration: ' + data.durationMinutes + ' minutes', 'info');
+                    
+                    if (data.withinGracePeriod) {
+                        logTo('assessmentLog', 'Within grace period: Yes', 'info');
+                    }
+                    
+                    if (data.message) {
+                        logTo('assessmentLog', 'Message: ' + data.message, 'info');
+                    }
+                    
+                    setResult('assessmentResult', '✅ Assessment start successful! Ready for full testing.', 'success');
+                    
+                } else {
+                    const errorText = await response.text();
+                    let errorData;
+                    try {
+                        errorData = JSON.parse(errorText);
+                    } catch {
+                        errorData = { message: 'Server error: ' + response.status };
+                    }
+                    
+                    logTo('assessmentLog', 'Assessment start failed: ' + response.status, 'error');
+                    logTo('assessmentLog', 'Error: ' + errorData.message, 'error');
+                    
+                    // Handle specific error cases
+                    if (response.status === 400) {
+                        if (errorData.scheduledStartTime) {
+                            const time = new Date(errorData.scheduledStartTime).toLocaleString();
+                            logTo('assessmentLog', 'Scheduled time: ' + time, 'info');
+                        }
+                        setResult('assessmentResult', '⚠️ ' + errorData.message + ' (Grace period enforcement working)', 'warning');
+                    } else {
+                        setResult('assessmentResult', '❌ ' + errorData.message, 'error');
+                    }
+                }
+            } catch (error) {
+                logTo('assessmentLog', 'Network error: ' + error.message, 'error');
+                setResult('assessmentResult', '❌ Network error: ' + error.message, 'error');
+            } finally {
+                if (startBtn) {
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'Test Assessment Start';
+                }
+            }
+        }
+        
+        // Test 6: Error Handling
+        async function testErrorHandling() {
+            clearLog('errorLog');
+            setResult('errorResult', 'Testing error scenarios...', 'info');
+            
+            logTo('errorLog', 'Testing various error scenarios:', 'info');
+            
+            // Test 1: Invalid token
+            logTo('errorLog', '1. Testing with invalid token...', 'info');
+            try {
+                const response = await fetch(API_URL + '/api/auth/me', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer invalid_token_here'
+                    }
+                });
+                logTo('errorLog', 'Invalid token response: ' + response.status, response.ok ? 'success' : 'info');
+            } catch (error) {
+                logTo('errorLog', 'Invalid token error: ' + error.message, 'error');
+            }
+            
+            // Test 2: Invalid task ID
+            logTo('errorLog', '2. Testing with invalid task ID...', 'info');
+            if (testToken) {
+                try {
+                    const response = await fetch(API_URL + '/api/tasks/invalid_task_id_123', {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + testToken
+                        }
+                    });
+                    logTo('errorLog', 'Invalid task response: ' + response.status, response.ok ? 'success' : 'info');
+                } catch (error) {
+                    logTo('errorLog', 'Invalid task error: ' + error.message, 'error');
+                }
+            }
+            
+            // Test 3: Network timeout simulation
+            logTo('errorLog', '3. Testing timeout handling...', 'info');
+            logTo('errorLog', 'Timeout handling would be tested in actual assessment page', 'info');
+            
+            setResult('errorResult', '✅ Error handling tests completed. Check logs for details.', 'success');
+        }
+        
+        // Initialize tests
+        window.onload = () => {
+            logTo('backendLog', 'Test page loaded. Ready to verify fixes.', 'info');
+            console.log('CareerBridge Fix Verification Test loaded');
+            console.log('API URL:', API_URL);
+        };
+    </script>
+</body>
+</html>

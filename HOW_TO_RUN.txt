@@ -1,0 +1,84 @@
+=========================================
+CAREERBRIDGE ASSESSMENT PLATFORM
+How to Run (No MongoDB Required)
+=========================================
+
+OPTION 1: Double-Click (Easiest)
+--------------------------------
+1. Double-click "run_assignment.bat"
+2. Wait for server to start
+3. Open browser to: http://localhost:5000
+
+OPTION 2: PowerShell
+--------------------
+1. Right-click "run_assignment.ps1"
+2. Select "Run with PowerShell"
+3. Allow if prompted
+4. Open browser to: http://localhost:5000
+
+OPTION 3: Manual Steps
+----------------------
+1. Open Command Prompt or PowerShell
+2. Navigate to backend folder:
+   cd "c:\Users\Kavipriya M\Downloads\sem5 assignment\WebTechnology\CareerBridge\backend"
+3. Install dependencies (first time only):
+   npm install
+4. Start server:
+   node server_no_mongo.js
+5. Open browser to: http://localhost:5000
+
+DEMO CREDENTIALS
+----------------
+CDC Admin:     cdc@placementpro.com / cdc123
+Student Demo:  student@placementpro.com / student123
+
+FEATURES TO TEST
+----------------
+1. Login as Student:
+   - Start assessment with camera monitoring
+   - Answer MCQ questions (auto-graded)
+   - Write coding solutions
+   - Submit written answers
+   - Test 15-minute grace period
+
+2. Login as CDC:
+   - View task management interface
+   - Create tasks with different question types
+   - Review student submissions
+   - Check monitoring logs
+
+3. Proctoring Features:
+   - Camera monitoring (allow when prompted)
+   - Face detection
+   - Phone detection
+   - Tab switching alerts
+
+NOTES
+-----
+- No MongoDB installation required
+- Data resets when server restarts
+- Works offline (no internet required)
+- Perfect for assignment demonstration
+
+TROUBLESHOOTING
+---------------
+If port 5000 is busy:
+1. Stop current server (Ctrl+C)
+2. Change PORT in backend/.env to 5001
+3. Restart server
+4. Use http://localhost:5001
+
+If PowerShell blocks script:
+1. Open PowerShell as Administrator
+2. Run: Set-ExecutionPolicy -ExecutionPolicy RemoteSigned
+3. Try again
+
+SUBMISSION READY
+---------------
+This project is complete with:
+✅ All assessment functionality
+✅ Proctoring features
+✅ Question types: MCQ, Coding, Written
+✅ 15-minute grace period
+✅ CDC and Student interfaces
+✅ No external dependencies needed

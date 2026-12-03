@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>PlacementPro | CDC Question Bank Management</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .question-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e3ece7;
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .question-tab {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e3ece7;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .question-tab:hover {
+            background: #f5f9f7;
+        }
+        .question-tab.active {
+            background: #0d8b55;
+            color: white;
+            border-color: #0d8b55;
+        }
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .question-card {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        .question-type-badge {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-mcq { background: #d4edda; color: #155724; }
+        .badge-coding { background: #cce5ff; color: #004085; }
+        .badge-subjective { background: #fff3cd; color: #856404; }
+        .badge-technical { background: #d1ecf1; color: #0c5460; }
+        .badge-aptitude { background: #e2d9f3; color: #4a3b76; }
+        .badge-verbal { background: #f8d7da; color: #721c24; }
+        
+        .question-content {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        .question-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .question-tag {
+            background: #f5f9f7;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #647c70;
+        }
+        .question-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+            font-size: 13px;
+            color: #647c70;
+        }
+        .question-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            color: #647c70;
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #dfebe4;
+        }
+        .form-section {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .form-section-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e3ece7;
+        }
+        .form-section-header h3 {
+            color: #193f2f;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-section-header h3 i {
+            color: #0d8b55;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #193f2f;
+            font-size: 14px;
+        }
+        .form-group label.required:after {
+            content: " *";
+            color: #dc3545;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #dfebe4;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0d8b55;
+            box-shadow: 0 0 0 2px rgba(13, 139, 85, 0.1);
+        }
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .options-section {
+            background: #f8f9fa;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border: 1px solid #e3ece7;
+            border-radius: 6px;
+        }
+        .option-item input[type="text"] {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #dfebe4;
+            border-radius: 4px;
+        }
+        .testcase-section {
+            background: #f8f9fa;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .testcase-item {
+            background: white;
+            border: 1px solid #e3ece7;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .testcase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .question-preview {
+            background: #f8f9fa;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .question-preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-item select,
+        .filter-item input {
+            padding: 8px 12px;
+            border: 1px solid #dfebe4;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0d8b55;
+            margin-bottom: 5px;
+        }
+        .stat-card .stat-label {
+            font-size: 14px;
+            color: #647c70;
+        }
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .tag-cloud-item {
+            padding: 6px 12px;
+            background: #f5f9f7;
+            border: 1px solid #dfebe4;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tag-cloud-item:hover {
+            background: #0d8b55;
+            color: white;
+            border-color: #0d8b55;
+        }
+        .tag-cloud-item.active {
+            background: #0d8b55;
+            color: white;
+            border-color: #0d8b55;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        .pagination-btn {
+            padding: 8px 15px;
+            border: 1px solid #dfebe4;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .pagination-btn:hover {
+            background: #f5f9f7;
+        }
+        .pagination-btn.active {
+            background: #0d8b55;
+            color: white;
+            border-color: #0d8b55;
+        }
+        .pagination-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+        }
+        .loading-spinner i {
+            font-size: 32px;
+            color: #0d8b55;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #647c70;
+            transition: color 0.2s ease;
+        }
+        .modal-close:hover {
+            color: #193f2f;
+        }
+        .difficulty-badge {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .difficulty-easy { background: #d4edda; color: #155724; }
+        .difficulty-medium { background: #fff3cd; color: #856404; }
+        .difficulty-hard { background: #f8d7da; color: #721c24; }
+        .category-badge {
+            padding: 4px 12px;
+            background: #e2d9f3;
+            color: #4a3b76;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .usage-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: #647c70;
+        }
+        .question-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 1px solid #dfebe4;
+            border-radius: 8px;
+        }
+        .question-checkbox {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            border: 1px solid #dfebe4;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #647c70;
+        }
+        .export-btn {
+            background: #0d8b55;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+        .export-btn:hover {
+            background: #0a6e44;
+        }
+        .view-switch {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        .view-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .view-btn.active {
+            background: #0d8b55;
+            color: white;
+            border-color: #0d8b55;
+        }
+        .question-list-view .question-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .question-list-view .question-content {
+            flex: 1;
+        }
+    </style>
+</head>
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-mcq { background: #d4edda; color: #155724; }
+        .badge-coding { background: #cce5ff; color: #004085; }
+        .badge-written { background: #fff3cd; color: #856404; }
+        .question-meta {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .meta-tag {
+            background: #f5f9f7;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #647c70;
+        }
+        .question-text {
+            margin: 15px 0;
+            line-height: 1.5;
+            color: #193f2f;
+            font-size: 14px;
+        }
+        .question-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e3ece7;
+        }
+        .question-preview {
+            background: #f8f9fa;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        .mcq-options-preview {
+            margin-top: 10px;
+        }
+        .mcq-option-preview {
+            padding: 5px;
+            margin: 3px 0;
+            border-left: 3px solid #dfebe4;
+            padding-left: 10px;
+        }
+        .mcq-option-preview.correct {
+            border-left-color: #0d8b55;
+            background: #e8f5ee;
+        }
+        .test-case-preview {
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .form-section {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .form-section-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e3ece7;
+        }
+        .form-section-header h3 {
+            color: #193f2f;
+            margin-bottom: 5px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #193f2f;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dfebe4;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .option-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .option-row input {
+            flex: 1;
+        }
+        .option-row button {
+            padding: 0 15px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .test-case-row {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border: 1px solid #e3ece7;
+        }
+        .test-case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .search-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-filter input,
+        .search-filter select {
+            padding: 10px;
+            border: 1px solid #dfebe4;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .search-filter input {
+            flex: 1;
+        }
+        .import-export {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .question-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0d8b55;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #647c70;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .topic-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .topic-tag {
+            background: #e3ece7;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .topic-tag:hover {
+            background: #0d8b55;
+            color: white;
+        }
+        .modal-content {
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .question-full-preview {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body class="app-body" data-role="cdc">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="app-main">
+        <header class="topbar">
+            <div><span class="eyebrow">CDC PORTAL / QUESTION BANK</span>
+                <h1>Question Management</h1>
+            </div>
+            <div class="top-actions">
+                <button class="icon-btn">🔔<i>5</i></button>
+                <div class="user-mini"><span class="cdc-avatar">C</span>
+                    <div><b>CDC Admin</b><small>Placement Cell</small></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Statistics -->
+        <div class="question-stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalQuestions">0</div>
+                <div class="stat-label">Total Questions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="mcqCount">0</div>
+                <div class="stat-label">MCQ Questions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="codingCount">0</div>
+                <div class="stat-label">Coding Questions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="writtenCount">0</div>
+                <div class="stat-label">Written Questions</div>
+            </div>
+        </div>
+
+        <!-- Topic Cloud -->
+        <div class="panel">
+            <div class="panel-head">
+                <div><span>TOPIC DISTRIBUTION</span>
+                    <h3>Popular Topics</h3>
+                </div>
+            </div>
+            <div class="topic-cloud" id="topicCloud">
+                <!-- Topics will be loaded here -->
+            </div>
+        </div>
+
+        <div class="question-tabs">
+            <div class="question-tab active" onclick="switchQuestionTab('browse')">📚 Browse Questions</div>
+            <div class="question-tab" onclick="switchQuestionTab('create')">➕ Create Question</div>
+            <div class="question-tab" onclick="switchQuestionTab('import')">📥 Import Questions</div>
+            <div class="question-tab" onclick="switchQuestionTab('categories')">🏷️ Manage Categories</div>
+        </div>
+
+        <!-- Browse Questions Tab -->
+        <div id="browseTab" class="tab-content active">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>QUESTION BANK</span>
+                        <h2>Browse All Questions</h2>
+                    </div>
+                    <div class="import-export">
+                        <button class="btn btn-outline" onclick="exportQuestions()">📥 Export Questions</button>
+                        <button class="btn btn-outline" onclick="importQuestions()">📤 Import CSV</button>
+                    </div>
+                </div>
+
+                <div class="search-filter">
+                    <input type="text" id="questionSearch" placeholder="Search questions..." oninput="filterQuestions()">
+                    <select id="typeFilter" onchange="filterQuestions()">
+                        <option value="all">All Types</option>
+                        <option value="mcq">MCQ</option>
+                        <option value="coding">Coding</option>
+                        <option value="written">Written</option>
+                    </select>
+                    <select id="topicFilter" onchange="filterQuestions()">
+                        <option value="all">All Topics</option>
+                        <!-- Topics will be populated by JavaScript -->
+                    </select>
+                    <select id="difficultyFilter" onchange="filterQuestions()">
+                        <option value="all">All Difficulties</option>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="question-grid" id="questionsGrid">
+                    <!-- Questions will be loaded here -->
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-outline" onclick="loadMoreQuestions()">Load More Questions</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Question Tab -->
+        <div id="createTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>CREATE NEW QUESTION</span>
+                        <h2>Question Editor</h2>
+                    </div>
+                    <div>
+                        <select id="questionTypeSelect" onchange="changeQuestionType()">
+                            <option value="mcq">Multiple Choice (MCQ)</option>
+                            <option value="coding">Coding Question</option>
+                            <option value="written">Written Answer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <form id="questionForm" onsubmit="saveQuestion(event)">
+                    <!-- Basic Information -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>📝 Basic Information</h3>
+                            <small>Configure question type, topic, and difficulty</small>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Question Type *</label>
+                                <select id="questionType" name="type" required onchange="updateQuestionForm()">
+                                    <option value="mcq">Multiple Choice (MCQ)</option>
+                                    <option value="coding">Coding Question</option>
+                                    <option value="written">Written Answer</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Topic *</label>
+                                <input type="text" name="topic" placeholder="Eg: Arrays, Algorithms, DBMS" required list="topicSuggestions">
+                                <datalist id="topicSuggestions">
+                                    <!-- Topic suggestions will be populated -->
+                                </datalist>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Difficulty Level *</label>
+                                <select name="difficulty" required>
+                                    <option value="easy">Easy</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="hard">Hard</option>
+                                    <option value="expert">Expert</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Marks *</label>
+                                <input type="number" name="marks" min="1" max="50" value="1" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>❓ Question Text</h3>
+                            <small>Write the question clearly and concisely</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Question Text *</label>
+                            <textarea name="text" placeholder="Enter the question..." rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Explanation (Optional)</label>
+                            <textarea name="explanation" placeholder="Add explanation or hints for the question..." rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- MCQ Options -->
+                    <div id="mcqSection" class="form-section">
+                        <div class="form-section-header">
+                            <h3>🔘 Multiple Choice Options</h3>
+                            <small>Add options and select the correct answer</small>
+                        </div>
+                        <div id="mcqOptionsContainer">
+                            <!-- MCQ options will be added here -->
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button type="button" class="btn btn-outline" onclick="addMcqOption()">+ Add Option</button>
+                        </div>
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label>Correct Answer *</label>
+                            <select id="correctAnswerSelect" name="correctAnswer" required>
+                                <!-- Options will be populated -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Coding Question -->
+                    <div id="codingSection" class="form-section" style="display: none;">
+                        <div class="form-section-header">
+                            <h3>💻 Coding Question Configuration</h3>
+                            <small>Configure programming language and test cases</small>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Programming Language *</label>
+                                <select name="language" required>
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="python">Python</option>
+                                    <option value="java">Java</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="c">C</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Time Limit (seconds)</label>
+                                <input type="number" name="timeLimit" min="1" max="300" value="30">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Starter Code (Optional)</label>
+                            <textarea name="starterCode" placeholder="Provide starter code for students..." rows="6" style="font-family: monospace;"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Test Cases *</label>
+                            <div id="testCasesContainer">
+                                <!-- Test cases will be added here -->
+                            </div>
+                            <button type="button" class="btn btn-outline" onclick="addTestCase()" style="margin-top: 10px;">+ Add Test Case</button>
+                        </div>
+                    </div>
+
+                    <!-- Written Answer -->
+                    <div id="writtenSection" class="form-section" style="display: none;">
+                        <div class="form-section-header">
+                            <h3>📝 Written Answer Configuration</h3>
+                            <small>Configure answer format and evaluation criteria</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Answer Length (words)</label>
+                            <input type="number" name="expectedLength" min="50" max="1000" value="200">
+                        </div>
+                        <div class="form-group">
+                            <label>Evaluation Criteria</label>
+                            <textarea name="evaluationCriteria" placeholder="Describe how this answer will be evaluated..." rows="4"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Sample Answer (Optional)</label>
+                            <textarea name="sampleAnswer" placeholder="Provide a sample answer for reference..." rows="6"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Tags and Categories -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>🏷️ Tags and Categories</h3>
+                            <small>Add tags for better organization and search</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Tags (comma separated)</label>
+                            <input type="text" name="tags" placeholder="Eg: arrays, sorting, algorithm, placement">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select name="category">
+                                <option value="">Select Category</option>
+                                <option value="aptitude">Aptitude</option>
+                                <option value="coding">Coding</option>
+                                <option value="technical">Technical</option>
+                                <option value="logical">Logical Reasoning</option>
+                                <option value="verbal">Verbal Ability</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="button" class="btn btn-outline" onclick="previewQuestion()">👁️ Preview</button>
+                        <button type="button" class="btn btn-outline" onclick="resetForm()">🗑️ Clear Form</button>
+                        <button type="submit" class="btn btn-primary">💾 Save Question</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Import Questions Tab -->
+        <div id="importTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>IMPORT QUESTIONS</span>
+                        <h2>Bulk Import</h2>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3>📥 Import from CSV/Excel</h3>
+                        <small>Upload a CSV or Excel file with questions</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Select File *</label>
+                        <input type="file" id="importFile" accept=".csv,.xlsx,.xls">
+                    </div>
+                    <div class="form-group">
+                        <label>File Format</label>
+                        <select id="importFormat">
+                            <option value="csv">CSV (Comma Separated)</option>
+                            <option value="excel">Excel (.xlsx, .xls)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Question Type for Import</label>
+                        <select id="importType">
+                            <option value="mcq">MCQ Questions</option>
+                            <option value="coding">Coding Questions</option>
+                            <option value="mixed">Mixed Types (Auto-detect)</option>
+                        </select>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="uploadImportFile()">Upload and Preview</button>
+                        <button class="btn btn-outline" onclick="downloadTemplate()">Download Template</button>
+                    </div>
+                </div>
+
+                <div id="importPreview" style="margin-top: 30px; display: none;">
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>👁️ Import Preview</h3>
+                            <small>Review questions before importing</small>
+                        </div>
+                        <div id="previewContent" style="max-height: 400px; overflow-y: auto;">
+                            <!-- Preview will be shown here -->
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button class="btn btn-outline" onclick="cancelImport()">Cancel</button>
+                            <button class="btn btn-primary" onclick="confirmImport()">Import Questions</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Categories Tab -->
+        <div id="categoriesTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>MANAGE CATEGORIES</span>
+                        <h2>Question Categories and Topics</h2>
+                    </div>
+                    <button class="btn btn-primary" onclick="addNewCategory()">➕ Add Category</button>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3>🏷️ Existing Categories</h3>
+                        <small>Manage question categories and topics</small>
+                    </div>
+                    <div id="categoriesList">
+                        <!-- Categories will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="modal" style="display: none;">
+        <div class="modal-card modal-content">
+            <button class="close" onclick="closePreviewModal()">×</button>
+            <h2>Question Preview</h2>
+            <div id="questionPreviewContent">
+                <!-- Preview content will be loaded here -->
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-outline" onclick="closePreviewModal()">Close</button>
+                <button class="btn btn-primary" onclick="saveQuestionFromPreview()">Save Question</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="cdc-questions.js"></script>
+</body>
+
+</html>

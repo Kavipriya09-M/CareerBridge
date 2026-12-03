@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Camera Test - CareerBridge</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #0d8b55;
+            color: white;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #0d8b55;
+            text-align: center;
+        }
+        .test-box {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #dfebe4;
+        }
+        button {
+            background: #0d8b55;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            display: inline-block;
+        }
+        button:hover {
+            background: #087044;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .camera-box {
+            width: 100%;
+            height: 320px;
+            background: #333;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status.ok {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .instructions {
+            background: #e9f7ef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #0d8b55;
+        }
+        .step {
+            margin: 10px 0;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Final Camera Test - CareerBridge</h1>
+        
+        <div class="instructions">
+            <h3>📋 Testing Instructions:</h3>
+            <div class="step">1. Click "Load Scripts" first</div>
+            <div class="step">2. Click "Test Camera" to check permissions</div>
+            <div class="step">3. Click "Allow" when browser asks for camera access</div>
+            <div class="step">4. Camera should appear in the preview box</div>
+        </div>
+        
+        <div class="test-box">
+            <h3>Step 1: Load Scripts</h3>
+            <button onclick="loadScripts()">Load script.js + assessment_fixed.js</button>
+            <div id="loadResult" class="status"></div>
+        </div>
+        
+        <div class="test-box">
+            <h3>Step 2: Test Camera</h3>
+            <button onclick="testCamera()" id="testBtn">🎥 Test Camera</button>
+            <button onclick="retryCamera()" id="retryBtn">🔄 Retry</button>
+            
+            <div class="camera-box" id="cameraPreview">
+                <div style="color: white; text-align: center; padding-top: 140px;">
+                    Camera preview will appear here
+                </div>
+            </div>
+            
+            <div id="cameraResult" class="status"></div>
+        </div>
+        
+        <div class="test-box">
+            <h3>Step 3: Verify Functions</h3>
+            <button onclick="verifyFunctions()">Verify All Functions</button>
+            <div id="verifyResult" class="status"></div>
+        </div>
+        
+        <div class="test-box">
+            <h3>Step 4: Test CareerBridge Page</h3>
+            <p>After confirming everything works here:</p>
+            <button onclick="window.open('student-assessment.html?taskId=test123', '_blank')">
+                Open Student Assessment Page
+            </button>
+            <p><small>Note: Use a real task ID from your tasks list</small></p>
+        </div>
+    </div>
+
+    <script>
+        function showStatus(elementId, message, type = '') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = 'status ' + type;
+        }
+        
+        async function loadScripts() {
+            try {
+                // First load script.js
+                await new Promise((resolve, reject) => {
+                    const script1 = document.createElement('script');
+                    script1.src = 'script.js';
+                    script1.onload = () => {
+                        console.log('script.js loaded');
+                        resolve();
+                    };
+                    script1.onerror = reject;
+                    document.head.appendChild(script1);
+                });
+                
+                // Then load the fixed assessment.js
+                await new Promise((resolve, reject) => {
+                    const script2 = document.createElement('script');
+                    script2.src = 'student/assessment_fixed.js';
+                    script2.onload = () => {
+                        console.log('assessment_fixed.js loaded');
+                        resolve();
+                    };
+                    script2.onerror = reject;
+                    document.head.appendChild(script2);
+                });
+                
+                showStatus('loadResult', '✅ Both scripts loaded successfully! No API_URL errors.', 'ok');
+                
+                // Check if API_URL is accessible
+                setTimeout(() => {
+                    if (typeof API_URL !== 'undefined') {
+                        showStatus('loadResult', '✅ Both scripts loaded! API_URL = ' + API_URL, 'ok');
+                    } else {
+                        showStatus('loadResult', '⚠️ Scripts loaded but API_URL not defined', 'pending');
+                    }
+                }, 100);
+                
+            } catch (error) {
+                showStatus('loadResult', `❌ Error loading scripts: ${error.message}`, 'error');
+                console.error('Load error:', error);
+            }
+        }
+        
+        async function testCamera() {
+            const btn = document.getElementById('testBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Requesting camera...';
+            
+            showStatus('cameraResult', 'Requesting camera access...', 'pending');
+            
+            try {
+                // Try to access camera
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    },
+                    audio: false
+                });
+                
+                // Show video preview
+                const preview = document.getElementById('cameraPreview');
+                preview.innerHTML = '';
+                const video = document.createElement('video');
+                video.autoplay = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.srcObject = stream;
+                video.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+                preview.appendChild(video);
+                
+                btn.disabled = false;
+                btn.textContent = '✅ Camera Working!';
+                showStatus('cameraResult', '✅ Camera access granted! Preview is working.', 'ok');
+                
+                // Store stream for cleanup
+                window.testStream = stream;
+                
+            } catch (error) {
+                btn.disabled = false;
+                btn.textContent = '🎥 Test Camera';
+                
+                let errorMsg = `Camera error: ${error.name}`;
+                if (error.name === 'NotAllowedError') {
+                    errorMsg = '❌ Permission denied. Click "Test Camera" again and allow access.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMsg = '❌ No camera found. Please connect a camera.';
+                } else if (error.name === 'NotReadableError') {
+                    errorMsg = '❌ Camera is in use by another app. Close other apps.';
+                }
+                
+                showStatus('cameraResult', errorMsg, 'error');
+                console.error('Camera error:', error);
+            }
+        }
+        
+        function retryCamera() {
+            // Clean up any existing stream
+            if (window.testStream) {
+                window.testStream.getTracks().forEach(track => track.stop());
+                window.testStream = null;
+            }
+            
+            const preview = document.getElementById('cameraPreview');
+            preview.innerHTML = '<div style="color: white; text-align: center; padding-top: 140px;">Camera preview will appear here</div>';
+            
+            const btn = document.getElementById('testBtn');
+            btn.textContent = '🎥 Test Camera';
+            btn.disabled = false;
+            
+            showStatus('cameraResult', 'Ready to test camera again', 'pending');
+        }
+        
+        function verifyFunctions() {
+            const functions = ['checkCamera', 'retryCameraCheck', 'testSimpleCamera', 'beginAssessment', 'submitAssessment'];
+            const missing = [];
+            
+            functions.forEach(func => {
+                if (typeof window[func] !== 'function') {
+                    missing.push(func);
+                }
+            });
+            
+            if (missing.length === 0) {
+                showStatus('verifyResult', `✅ All ${functions.length} functions are available!`, 'ok');
+            } else {
+                showStatus('verifyResult', `❌ Missing functions: ${missing.join(', ')}`, 'error');
+            }
+        }
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (window.testStream) {
+                window.testStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

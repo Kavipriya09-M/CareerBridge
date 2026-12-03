@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Function Test</title>
+</head>
+<body>
+    <h1>Testing if checkCamera is exposed</h1>
+    <div id="result"></div>
+    
+    <script src="../script.js"></script>
+    <script src="assessment_fixed.js"></script>
+    <script>
+        setTimeout(() => {
+            const result = document.getElementById('result');
+            result.innerHTML = `
+                <p>window.checkCamera exists: ${typeof window.checkCamera}</p>
+                <p>window.beginAssessment exists: ${typeof window.beginAssessment}</p>
+                <p>window.submitAssessment exists: ${typeof window.submitAssessment}</p>
+                <h3>All window properties with 'camera':</h3>
+                <pre>${Object.keys(window).filter(k => k.toLowerCase().includes('camera')).join('\n')}</pre>
+            `;
+            
+            console.log('=== FUNCTION TEST ===');
+            console.log('checkCamera:', typeof window.checkCamera);
+            console.log('beginAssessment:', typeof window.beginAssessment);
+            console.log('submitAssessment:', typeof window.submitAssessment);
+        }, 100);
+    </script>
+</body>
+</html>

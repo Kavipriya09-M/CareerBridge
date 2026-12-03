@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerBridge Browser Camera Compatibility Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f7f3 0%, #e0f0e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #163d2d;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(13, 139, 85, 0.1);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #0d8b55 0%, #087044 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        .content {
+            padding: 40px;
+        }
+        .browser-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .browser-card {
+            background: #f8fbf9;
+            border: 2px solid #dfebe4;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .browser-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(13, 139, 85, 0.1);
+        }
+        .browser-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .browser-name {
+            font-size: 24px;
+            color: #163d2d;
+            margin-bottom: 10px;
+        }
+        .browser-stats {
+            font-size: 14px;
+            color: #647c70;
+            margin-bottom: 15px;
+        }
+        .compatibility-rating {
+            font-size: 32px;
+            margin: 15px 0;
+        }
+        .excellent { color: #28a745; }
+        .good { color: #20c997; }
+        .fair { color: #ffc107; }
+        .poor { color: #dc3545; }
+        .test-instructions {
+            background: #e6f2f8;
+            border: 2px solid #a6d5b9;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .instructions-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .instructions-list li {
+            margin-bottom: 15px;
+            padding-left: 40px;
+            position: relative;
+        }
+        .instructions-list li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: #0d8b55;
+            font-weight: bold;
+        }
+        .common-issues {
+            background: #fff8e6;
+            border: 2px solid #ffeaa7;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .issue-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #dc3545;
+        }
+        .issue-title {
+            color: #b91c1c;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .issue-solution {
+            color: #647c70;
+            font-size: 14px;
+        }
+        .test-button {
+            background: #0d8b55;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px;
+            transition: background 0.3s;
+        }
+        .test-button:hover {
+            background: #087044;
+        }
+        .test-results {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .result-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid #dfebe4;
+        }
+        .result-success { border-left: 4px solid #28a745; }
+        .result-error { border-left: 4px solid #dc3545; }
+        .result-warning { border-left: 4px solid #ffc107; }
+        .browser-specific {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .browser-detail {
+            background: #f0faf4;
+            border: 1px solid #a6d5b9;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .detail-title {
+            color: #0d8b55;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .recommendation {
+            background: #d4edda;
+            border: 2px solid #c3e6cb;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .recommendation h3 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+        .quick-test-area {
+            text-align: center;
+            padding: 30px;
+            background: #f8fbf9;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        .camera-preview {
+            width: 100%;
+            max-width: 640px;
+            height: 360px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            margin: 20px auto;
+            overflow: hidden;
+            position: relative;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .camera-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 Browser Camera Compatibility Test</h1>
+            <p class="subtitle">Test CareerBridge camera functionality across different browsers</p>
+        </header>
+        
+        <div class="content">
+            <div class="test-instructions">
+                <h2>📋 How to Test Camera in Different Browsers</h2>
+                <ol class="instructions-list">
+                    <li><strong>Current Browser Test</strong>: Click "Test Current Browser" below to check camera in your current browser</li>
+                    <li><strong>Multi-Browser Testing</strong>: Open this page in Chrome, Edge, Firefox, and Safari separately</li>
+                    <li><strong>Compare Results</strong>: Note which browsers work and which have issues</li>
+                    <li><strong>Troubleshoot</strong>: Use the browser-specific guides below to fix issues</li>
+                    <li><strong>Report Findings</strong>: Document which browser works best for your system</li>
+                </ol>
+            </div>
+            
+            <div class="quick-test-area">
+                <h2>Quick Camera Test</h2>
+                <p>Test your camera in the current browser:</p>
+                <button class="test-button" onclick="testCurrentBrowser()">🎥 Test Current Browser</button>
+                <button class="test-button" onclick="testSimpleCamera()">🧪 Test Simple Camera</button>
+                <button class="test-button" onclick="testCareerBridgeCamera()">🎯 Test CareerBridge Camera</button>
+                
+                <div class="camera-preview">
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        Camera preview will appear here
+                    </div>
+                    <video id="cameraVideo" autoplay muted playsinline style="display: none;"></video>
+                </div>
+                
+                <div id="currentTestResult" style="margin-top: 20px; padding: 15px; border-radius: 8px; display: none;"></div>
+            </div>
+            
+            <div class="browser-comparison">
+                <div class="browser-card">
+                    <div class="browser-icon">🟢</div>
+                    <div class="browser-name">Google Chrome</div>
+                    <div class="compatibility-rating excellent">★★★★★</div>
+                    <div class="browser-stats">
+                        <div>✅ Best compatibility</div>
+                        <div>✅ Secure context support</div>
+                        <div>✅ Advanced camera controls</div>
+                        <div>✅ Reliable permission handling</div>
+                    </div>
+                    <button class="test-button" onclick="showChromeGuide()">Chrome Guide</button>
+                </div>
+                
+                <div class="browser-card">
+                    <div class="browser-icon">🔵</div>
+                    <div class="browser-name">Microsoft Edge</div>
+                    <div class="compatibility-rating excellent">★★★★★</div>
+                    <div class="browser-stats">
+                        <div>✅ Chrome-based (same engine)</div>
+                        <div>✅ Excellent compatibility</div>
+                        <div>✅ Good permission UI</div>
+                        <div>✅ Windows integration</div>
+                    </div>
+                    <button class="test-button" onclick="showEdgeGuide()">Edge Guide</button>
+                </div>
+                
+                <div class="browser-card">
+                    <div class="browser-icon">🟠</div>
+                    <div class="browser-name">Mozilla Firefox</div>
+                    <div class="compatibility-rating good">★★★★☆</div>
+                    <div class="browser-stats">
+                        <div>✅ Good camera support</div>
+                        <div>✅ Privacy focused</div>
+                        <div>⚠️ Different permission flow</div>
+                        <div>✅ Works well on localhost</div>
+                    </div>
+                    <button class="test-button" onclick="showFirefoxGuide()">Firefox Guide</button>
+                </div>
+                
+                <div class="browser-card">
+                    <div class="browser-icon">🔵</div>
+                    <div class="browser-name">Apple Safari</div>
+                    <div class="compatibility-rating fair">★★★☆☆</div>
+                    <div class="browser-stats">
+                        <div>⚠️ Mac/iOS only</div>
+                        <div>✅ Good on Mac</div>
+                        <div>⚠️ Limited on iOS</div>
+                        <div>⚠️ Different API handling</div>
+                    </div>
+                    <button class="test-button" onclick="showSafariGuide()">Safari Guide</button>
+                </div>
+            </div>
+            
+            <div class="common-issues">
+                <h2>🔧 Common Browser-Specific Issues</h2>
+                
+                <div class="issue-item">
+                    <div class="issue-title">Chrome/Edge: "Camera permission denied"</div>
+                    <div class="issue-solution">
+                        <strong>Fix:</strong> Click lock icon (🔒) in address bar → Site settings → Camera → Change to "Allow" → Refresh page
+                    </div>
+                </div>
+                
+                <div class="issue-item">
+                    <div class="issue-title">Firefox: Camera icon doesn't appear</div>
+                    <div class="issue-solution">
+                        <strong>Fix:</strong> Go to about:preferences#privacy → Permissions → Camera → Manage Exceptions → Add localhost:5000 as "Allow"
+                    </div>
+                </div>
+                
+                <div class="issue-item">
+                    <div class="issue-title">All Browsers: "No camera found"</div>
+                    <div class="issue-solution">
+                        <strong>Fix:</strong> Check Device Manager → Cameras → Enable camera. Close other apps using camera (Zoom, Teams, etc.)
+                    </div>
+                </div>
+                
+                <div class="issue-item">
+                    <div class="issue-title">Safari: "Camera access blocked"</div>
+                    <div class="issue-solution">
+                        <strong>Fix:</strong> Safari → Preferences → Websites → Camera → Find localhost:5000 → Set to "Allow"
+                    </div>
+                </div>
+            </div>
+            
+            <div class="browser-specific">
+                <div class="browser-detail" id="chromeDetail" style="display: none;">
+                    <h3 class="detail-title">🟢 Google Chrome - Recommended</h3>
+                    <p><strong>Best for CareerBridge assessments</strong></p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Most reliable camera API implementation</li>
+                        <li>Clear permission prompts</li>
+                        <li>Excellent localhost support</li>
+                        <li>Advanced camera controls available</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Quick Fix Steps:</strong></p>
+                    <ol style="margin-top: 5px; padding-left: 20px; font-size: 14px;">
+                        <li>Click lock icon (🔒) left of URL</li>
+                        <li>Select "Site settings"</li>
+                        <li>Scroll to "Camera" section</li>
+                        <li>Change from "Ask" to "Allow"</li>
+                        <li>Refresh CareerBridge page</li>
+                    </ol>
+                </div>
+                
+                <div class="browser-detail" id="edgeDetail" style="display: none;">
+                    <h3 class="detail-title">🔵 Microsoft Edge - Excellent</h3>
+                    <p><strong>Chrome-based, same compatibility</strong></p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Uses Chromium engine (same as Chrome)</li>
+                        <li>Identical camera API behavior</li>
+                        <li>Good Windows integration</li>
+                        <li>Clear permission interface</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Quick Fix Steps:</strong></p>
+                    <ol style="margin-top: 5px; padding-left: 20px; font-size: 14px;">
+                        <li>Click camera icon (📷) in address bar</li>
+                        <li>Select "Always allow on this site"</li>
+                        <li>If no icon: edge://settings/content/camera</li>
+                        <li>Find localhost:5000 → Set to "Allow"</li>
+                        <li>Refresh CareerBridge page</li>
+                    </ol>
+                </div>
+                
+                <div class="browser-detail" id="firefoxDetail" style="display: none;">
+                    <h3 class="detail-title">🟠 Mozilla Firefox - Good</h3>
+                    <p><strong>Privacy-focused alternative</strong></p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Good camera support</li>
+                        <li>Different permission flow</li>
+                        <li>Works well on localhost</li>
+                        <li>May require manual permission setting</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Quick Fix Steps:</strong></p>
+                    <ol style="margin-top: 5px; padding-left: 20px; font-size: 14px;">
+                        <li>Type "about:preferences#privacy" in address bar</li>
+                        <li>Scroll to "Permissions" → "Camera"</li>
+                        <li>Click "Settings" or "Exceptions"</li>
+                        <li>Add "http://localhost:5000" → "Allow"</li>
+                        <li>Refresh CareerBridge page</li>
+                    </ol>
+                </div>
+                
+                <div class="browser-detail" id="safariDetail" style="display: none;">
+                    <h3 class="detail-title">🔵 Apple Safari - Fair</h3>
+                    <p><strong>Mac/iOS only, some limitations</strong></p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Works well on Mac desktops</li>
+                        <li>Limited on iOS devices</li>
+                        <li>Automatic permission prompts</li>
+                        <li>May need manual permission reset</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Quick Fix Steps:</strong></p>
+                    <ol style="margin-top: 5px; padding-left: 20px; font-size: 14px;">
+                        <li>Safari menu → Preferences → Websites</li>
+                        <li>Select "Camera" in left sidebar</li>
+                        <li>Find localhost:5000 in right panel</li>
+                        <li>Set dropdown to "Allow"</li>
+                        <li>Refresh CareerBridge page</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="test-results" id="testResults">
+                <h2>📊 Test Results</h2>
+                <p>Test results will appear here. Try testing in different browsers and compare results.</p>
+            </div>
+            
+            <div class="recommendation">
+                <h3>💡 Recommendation</h3>
+                <p><strong>For CareerBridge assessments, use Google Chrome or Microsoft Edge for the best camera compatibility and reliability.</strong></p>
+                <p style="margin-top: 10px; font-size: 14px;">Both browsers have excellent camera API support and clear permission management for localhost development.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let mediaStream = null;
+        const testResults = document.getElementById('testResults');
+        
+        function addTestResult(message, type = 'info') {
+            const resultItem = document.createElement('div');
+            resultItem.className = `result-item result-${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const browser = detectBrowser();
+            
+            resultItem.innerHTML = `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <strong>${browser.toUpperCase()}</strong>
+                    <small style="color: #647c70;">${timestamp}</small>
+                </div>
+                <div>${message}</div>
+            `;
+            
+            testResults.appendChild(resultItem);
+            testResults.scrollTop = testResults.scrollHeight;
+        }
+        
+        function detectBrowser() {
+            const ua = navigator.userAgent.toLowerCase();
+            if (ua.includes('chrome') && !ua.includes('edg')) return 'chrome';
+            if (ua.includes('edg')) return 'edge';
+            if (ua.includes('firefox')) return 'firefox';
+            if (ua.includes('safari') && !ua.includes('chrome')) return 'safari';
+            return 'unknown';
+        }
+        
+        function showCurrentTestResult(message, type = 'info') {
+            const resultEl = document.getElementById('currentTestResult');
+            resultEl.textContent = message;
+            resultEl.style.display = 'block';
+            resultEl.style.background = type === 'success' ? '#d4edda' :
+                                      type === 'error' ? '#f8d7da' :
+                                      type === 'warning' ? '#fff3cd' : '#d1ecf1';
+            resultEl.style.color = type === 'success' ? '#155724' :
+                                 type === 'error' ? '#721c24' :
+                                 type === 'warning' ? '#856404' : '#0c5460';
+            resultEl.style.border = type === 'success' ? '1px solid #c3e6cb' :
+                                  type === 'error' ? '1px solid #f5c6cb' :
+                                  type === 'warning' ? '1px solid #ffeaa7' : '1px solid #bee5eb';
+        }
+        
+        async function testCurrentBrowser() {
+            const browser = detectBrowser();
+            addTestResult(`Testing camera in ${browser}...`, 'info');
+            
+            // Clean up existing stream
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            
+            const video = document.getElementById('cameraVideo');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+                
+                mediaStream = stream;
+                video.srcObject = stream;
+                video.style.display = 'block';
+                placeholder.style.display = 'none';
+                
+                // Get camera info
+                const videoTrack = stream.getVideoTracks()[0];
+                if (videoTrack) {
+                    const settings = videoTrack.getSettings();
+                    const message = `✅ Camera working in ${browser}! Resolution: ${settings.width}x${settings.height}`;
+                    addTestResult(message, 'success');
+                    showCurrentTestResult(message, 'success');
+                }
+                
+            } catch (error) {
+                video.style.display = 'none';
+                placeholder.style.display = 'flex';
+                
+                let message = `❌ Camera test failed in ${browser}: ${error.name}`;
+                addTestResult(message, 'error');
+                showCurrentTestResult(message, 'error');
+                
+                // Add troubleshooting tip based on browser
+                let tip = '';
+                switch(browser) {
+                    case 'chrome':
+                        tip = 'Tip: Click lock icon (🔒) in address bar → Site settings → Camera → Allow';
+                        break;
+                    case 'edge':
+                        tip = 'Tip: Click camera icon in address bar → Always allow on this site';
+                        break;
+                    case 'firefox':
+                        tip = 'Tip: Go to about:preferences#privacy → Camera → Add localhost:5000 as Allow';
+                        break;
+                    case 'safari':
+                        tip = 'Tip: Safari → Preferences → Websites → Camera → Allow localhost:5000';
+                        break;
+                }
+                
+                if (tip) {
+                    addTestResult(tip, 'warning');
+                    showCurrentTestResult(`${message}\n\n${tip}`, 'warning');
+                }
+            }
+        }
+        
+        async function testSimpleCamera() {
+            addTestResult('Testing simple camera access (video: true)...', 'info');
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+                
+                const videoTrack = stream.getVideoTracks()[0];
+                if (videoTrack) {
+                    const settings = videoTrack.getSettings();
+                    addTestResult(`✅ Simple camera test passed: ${settings.width}x${settings.height}`, 'success');
+                    showCurrentTestResult('Simple camera test passed!', 'success');
+                }
+                
+                stream.getTracks().forEach(track => track.stop());
+                
+            } catch (error) {
+                addTestResult(`❌ Simple camera test failed: ${error.name}`, 'error');
+                showCurrentTestResult(`Simple camera failed: ${error.name}`, 'error');
+            }
+        }
+        
+        async function testCareerBridgeCamera() {
+            addTestResult('Testing CareerBridge camera constraints...', 'info');
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    },
+                    audio: false
+                });
+                
+                const videoTrack = stream.getVideoTracks()[0];
+                if (videoTrack) {
+                    const settings = videoTrack.getSettings();
+                    addTestResult(`✅ CareerBridge camera test passed: ${settings.width}x${settings.height}`, 'success');
+                    showCurrentTestResult('CareerBridge camera test passed!', 'success');
+                }
+                
+                stream.getTracks().forEach(track => track.stop());
+                
+            } catch (error) {
+                addTestResult(`❌ CareerBridge camera test failed: ${error.name}`, 'error');
+                showCurrentTestResult(`CareerBridge camera failed: ${error.name}`, 'error');
+                
+                // Try fallback
+                if (error.name === 'OverconstrainedError') {
+                    addTestResult('Trying fallback constraints...', 'warning');
+                    try {
+                        const fallbackStream = await navigator.mediaDevices.getUserMedia({
+                            video: true,
+                            audio: false
+                        });
+                        addTestResult('✅ Fallback camera test passed', 'success');
+                        fallbackStream.getTracks().forEach(track => track.stop());
+                    } catch (fallbackError) {
+                        addTestResult(`❌ Fallback also failed: ${fallbackError.name}`, 'error');
+                    }
+                }
+            }
+        }
+        
+        function showChromeGuide() {
+            document.querySelectorAll('.browser-detail').forEach(el => el.style.display = 'none');
+            document.getElementById('chromeDetail').style.display = 'block';
+            addTestResult('Showing Chrome troubleshooting guide', 'info');
+        }
+        
+        function showEdgeGuide() {
+            document.querySelectorAll('.browser-detail').forEach(el => el.style.display = 'none');
+            document.getElementById('edgeDetail').style.display = 'block';
+            addTestResult('Showing Edge troubleshooting guide', 'info');
+        }
+        
+        function showFirefoxGuide() {
+            document.querySelectorAll('.browser-detail').forEach(el => el.style.display = 'none');
+            document.getElementById('firefoxDetail').style.display = 'block';
+            addTestResult('Showing Firefox troubleshooting guide', 'info');
+        }
+        
+        function showSafariGuide() {
+            document.querySelectorAll('.browser-detail').forEach(el => el.style.display = 'none');
+            document.getElementById('safariDetail').style.display = 'block';
+            addTestResult('Showing Safari troubleshooting guide', 'info');
+        }
+        
+        // Initialize
+        window.onload = () => {
+            const browser = detectBrowser();
+            addTestResult(`Page loaded in ${browser} browser`, 'info');
+            
+            // Auto-show guide for current browser
+            switch(browser) {
+                case 'chrome': showChromeGuide(); break;
+                case 'edge': showEdgeGuide(); break;
+                case 'firefox': showFirefoxGuide(); break;
+                case 'safari': showSafariGuide(); break;
+            }
+        };
+        
+        // Clean up
+        window.addEventListener('beforeunload', () => {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

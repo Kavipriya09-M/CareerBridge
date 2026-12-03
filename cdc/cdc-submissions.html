@@ -5,7 +5,109 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>PlacementPro | Submissions</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* Submissions page styles */
+        .submissions-filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+        .submissions-filters select, .submissions-filters input {
+            padding:8px 12px; border:1.5px solid #d5e0d8; border-radius:8px; font-size:12px;
+            background:#fff; color:#193f2f; outline:none; min-width:150px;
+        }
+        .submissions-filters select:focus, .submissions-filters input:focus { border-color:#0d8b55; }
+
+        .sub-table { width:100%; border-collapse:separate; border-spacing:0; font-size:12px; }
+        .sub-table thead { position:sticky; top:0; z-index:2; }
+        .sub-table th {
+            background:#f0f6f2; color:#3a5a48; font-weight:700; font-size:10px; letter-spacing:.5px;
+            text-transform:uppercase; padding:12px 14px; text-align:left; border-bottom:2px solid #d5e0d8;
+        }
+        .sub-table td { padding:11px 14px; border-bottom:1px solid #eaf0ec; vertical-align:middle; }
+        .sub-table tbody tr { transition:background .15s; cursor:pointer; }
+        .sub-table tbody tr:hover { background:#f4faf6; }
+        .student-cell { display:flex; flex-direction:column; gap:1px; }
+        .student-cell b { font-size:12px; color:#193f2f; }
+        .student-cell small { font-size:10px; color:#83958d; }
+
+        .score-badge { display:inline-block; padding:3px 10px; border-radius:12px; font-weight:700; font-size:11px; }
+        .score-badge.high { background:#dcfce7; color:#166534; }
+        .score-badge.mid  { background:#fef9c3; color:#854d0e; }
+        .score-badge.low  { background:#fee2e2; color:#991b1b; }
+
+        .status-pill { display:inline-block; padding:3px 10px; border-radius:12px; font-weight:600; font-size:10px; text-transform:capitalize; }
+        .status-pill.submitted { background:#dbeafe; color:#1e40af; }
+        .status-pill.graded    { background:#dcfce7; color:#166534; }
+        .status-pill.reviewed  { background:#f3e8ff; color:#7c3aed; }
+
+        .action-btns { display:flex; gap:6px; }
+        .action-btns button {
+            padding:5px 10px; border-radius:6px; border:1.5px solid #d5e0d8; background:#fff;
+            font-size:10px; font-weight:600; cursor:pointer; transition:all .15s; white-space:nowrap;
+        }
+        .action-btns button:hover { background:#0d8b55; color:#fff; border-color:#0d8b55; }
+
+        .empty-subs { text-align:center; padding:40px 20px; color:#83958d; font-size:13px; }
+        .empty-subs span { font-size:40px; display:block; margin-bottom:12px; }
+
+        /* Detail Modal Styles */
+        .detail-overlay {
+            position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9990; display:flex; align-items:center; justify-content:center;
+            animation:fadeIn .2s ease;
+        }
+        .detail-card {
+            background:#fff; border-radius:14px; width:680px; max-width:92vw; max-height:85vh; overflow-y:auto;
+            box-shadow:0 20px 60px rgba(0,0,0,.2); padding:28px; position:relative;
+        }
+        .detail-card .close-btn {
+            position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:50%; border:none;
+            background:#f0f2f1; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center;
+        }
+        .detail-card .close-btn:hover { background:#ef4444; color:#fff; }
+        .detail-header { margin-bottom:20px; }
+        .detail-header h2 { font-size:16px; color:#193f2f; margin-bottom:4px; }
+        .detail-header small { color:#83958d; font-size:11px; }
+        .detail-meta { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px; }
+        .detail-meta-item { background:#f0f6f2; padding:12px; border-radius:10px; text-align:center; }
+        .detail-meta-item small { display:block; color:#83958d; font-size:10px; margin-bottom:2px; }
+        .detail-meta-item b { font-size:14px; color:#193f2f; }
+
+        .answer-card {
+            background:#fafcfb; border:1.5px solid #e3ece7; border-radius:10px; padding:16px; margin-bottom:12px;
+        }
+        .answer-card .q-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+        .answer-card .q-header b { font-size:12px; color:#193f2f; }
+        .answer-card .q-type { font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 8px; border-radius:10px; }
+        .answer-card .q-type.mcq { background:#e8f5e9; color:#2e7d32; }
+        .answer-card .q-type.coding { background:#e3f2fd; color:#1565c0; }
+        .answer-card .q-type.written { background:#fff3e0; color:#e65100; }
+        .answer-card .q-text { font-size:12px; color:#3a5a48; margin-bottom:8px; line-height:1.5; }
+        .answer-card .student-answer { font-size:12px; padding:10px; background:#fff; border:1px solid #e3ece7; border-radius:8px; margin-bottom:6px; }
+        .answer-card .student-answer.correct { border-color:#0d8b55; background:#f4faf6; }
+        .answer-card .student-answer.incorrect { border-color:#ef4444; background:#fef2f2; }
+        .answer-card .answer-label { font-size:10px; color:#83958d; margin-bottom:3px; font-weight:600; }
+        .answer-card .answer-result { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; }
+        .answer-card .answer-result.correct { color:#0d8b55; }
+        .answer-card .answer-result.incorrect { color:#ef4444; }
+
+        .grade-section { margin-top:10px; padding-top:10px; border-top:1px solid #e3ece7; }
+        .grade-section label { font-size:10px; color:#83958d; font-weight:600; display:block; margin-bottom:3px; }
+        .grade-section input, .grade-section textarea {
+            width:100%; padding:8px; border:1.5px solid #d5e0d8; border-radius:6px; font-size:12px; outline:none;
+        }
+        .grade-section input:focus, .grade-section textarea:focus { border-color:#0d8b55; }
+        .grade-section .grade-row { display:flex; gap:10px; align-items:flex-end; margin-top:6px; }
+        .grade-section .grade-row button {
+            padding:8px 16px; background:#0d8b55; color:#fff; border:none; border-radius:6px;
+            font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;
+        }
+        .grade-section .grade-row button:hover { background:#0a7a4a; }
+
+        .code-display {
+            background:#1e1e2e; color:#cdd6f4; padding:12px; border-radius:8px; font-family:'Fira Code',monospace;
+            font-size:11px; line-height:1.5; white-space:pre-wrap; word-break:break-all; max-height:200px; overflow-y:auto;
+        }
+
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    </style>
 </head>
 
 <body class="app-body" data-role="cdc">
@@ -13,75 +115,373 @@
     <main class="app-main">
         <header class="topbar">
             <div><span class="eyebrow">CDC PORTAL / SUBMISSIONS</span>
-                <h1>Task Submissions</h1>
+                <h1>Student Assessment Submissions</h1>
             </div>
-            <div class="user-mini"><span class="cdc-avatar">C</span>
-                <div><b>CDC Admin</b><small>Placement Cell</small></div>
-            </div>
-        </header>
-        <section class="stat-grid">
-            <div class="stat-card"><span class="stat-icon green">✓</span>
-                <div><small>Completed</small><b>1094</b></div>
-            </div>
-            <div class="stat-card"><span class="stat-icon orange">⏳</span>
-                <div><small>Pending</small><b>156</b></div>
-            </div>
-            <div class="stat-card"><span class="stat-icon blue">📊</span>
-                <div><small>Avg. Score</small><b>81%</b></div>
-            </div>
-            <div class="stat-card"><span class="stat-icon purple">⚠</span>
-                <div><small>Overdue</small><b>12</b></div>
-            </div>
-        </section>
-        <section class="panel">
-            <div class="panel-head">
-                <div><span>RECENT SUBMISSIONS</span>
-                    <h2>Student Responses</h2>
+            <div class="top-actions">
+                <button class="btn btn-outline" onclick="loadSubmissions()" style="font-size:11px;">🔄 Refresh</button>
+                <div class="user-mini"><span class="cdc-avatar">C</span>
+                    <div><b>CDC Admin</b><small>Placement Cell</small></div>
                 </div>
             </div>
+        </header>
+
+        <!-- Dynamic stat cards -->
+        <section class="stat-grid">
+            <div class="stat-card"><span class="stat-icon green">📥</span>
+                <div><small>Total Submissions</small><b id="statTotal">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon blue">✓</span>
+                <div><small>Graded</small><b id="statGraded">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon orange">⏳</span>
+                <div><small>Pending Review</small><b id="statPending">0</b></div>
+            </div>
+            <div class="stat-card"><span class="stat-icon purple">📊</span>
+                <div><small>Average Score</small><b id="statAvg">--</b></div>
+            </div>
+        </section>
+
+        <!-- Filters -->
+        <section class="panel">
+            <div class="panel-head">
+                <div><span>SUBMISSIONS</span>
+                    <h2>All Student Responses</h2>
+                </div>
+            </div>
+            <div class="submissions-filters">
+                <select id="filterStatus" onchange="applyFilters()">
+                    <option value="all">All Statuses</option>
+                    <option value="submitted">Submitted</option>
+                    <option value="graded">Graded</option>
+                    <option value="reviewed">Reviewed</option>
+                </select>
+                <input type="text" id="filterSearch" placeholder="🔍 Search student name..." oninput="applyFilters()">
+            </div>
+
             <div class="table-wrap">
-                <table>
+                <table class="sub-table">
                     <thead>
                         <tr>
+                            <th>#</th>
                             <th>Student</th>
-                            <th>Year</th>
-                            <th>Task</th>
+                            <th>Department</th>
+                            <th>Assessment</th>
                             <th>Submitted</th>
                             <th>Score</th>
                             <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td><b>Kavipriya M</b></td>
-                            <td>III</td>
-                            <td>Aptitude Assessment</td>
-                            <td>18 Sep, 5:12 PM</td>
-                            <td>88%</td>
-                            <td><mark class="pill done">Reviewed</mark></td>
-                        </tr>
-                        <tr>
-                            <td><b>Student 02</b></td>
-                            <td>III</td>
-                            <td>Coding Challenge</td>
-                            <td>18 Sep, 4:40 PM</td>
-                            <td>76%</td>
-                            <td><mark class="pill pending">Pending Review</mark></td>
-                        </tr>
-                        <tr>
-                            <td><b>Student 03</b></td>
-                            <td>IV</td>
-                            <td>Technical Quiz</td>
-                            <td>17 Sep, 3:20 PM</td>
-                            <td>92%</td>
-                            <td><mark class="pill done">Reviewed</mark></td>
-                        </tr>
+                    <tbody id="submissionsBody">
+                        <tr><td colspan="8" class="empty-subs"><span>⏳</span>Loading submissions...</td></tr>
                     </tbody>
                 </table>
             </div>
         </section>
+
+        <!-- Detail modal placeholder -->
+        <div id="detailOverlay"></div>
     </main>
-    <script src="script.js"></script>
+
+    <script src="../script.js"></script>
+    <script>
+    /* =====================================================================
+       CDC Submissions – Dynamic page fetching real data from backend
+       ===================================================================== */
+    const SUB_API = (typeof API_URL !== 'undefined') ? API_URL : 'http://localhost:5000';
+    let allSubmissions = [];
+
+    function subAuthHeaders() {
+        return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('jwt') || '') };
+    }
+
+    // ── Load all submissions from API ───────────────────────────
+    async function loadSubmissions() {
+        try {
+            const res = await fetch(`${SUB_API}/api/submissions/cdc/all`, { headers: subAuthHeaders() });
+            if (!res || !res.ok) {
+                console.error('Failed to load submissions', res?.status);
+                showEmpty('Failed to load submissions. Check your connection.');
+                return;
+            }
+            allSubmissions = await res.json();
+            console.log(`✅ Loaded ${allSubmissions.length} submissions`);
+            updateStats();
+            applyFilters();
+        } catch (e) {
+            console.error('Load submissions error:', e);
+            showEmpty('Error loading submissions: ' + e.message);
+        }
+    }
+
+    // ── Update stat cards ────────────────────────────────────────
+    function updateStats() {
+        const total = allSubmissions.length;
+        const graded = allSubmissions.filter(s => s.status === 'graded' || s.status === 'reviewed').length;
+        const pending = allSubmissions.filter(s => s.status === 'submitted').length;
+        let avgPercent = 0;
+        if (total > 0) {
+            const sum = allSubmissions.reduce((acc, s) => acc + (s.percentage || 0), 0);
+            avgPercent = Math.round(sum / total);
+        }
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statGraded').textContent = graded;
+        document.getElementById('statPending').textContent = pending;
+        document.getElementById('statAvg').textContent = total > 0 ? avgPercent + '%' : '--';
+    }
+
+    // ── Filter and render ────────────────────────────────────────
+    function applyFilters() {
+        const statusFilter = document.getElementById('filterStatus').value;
+        const search = (document.getElementById('filterSearch').value || '').toLowerCase();
+
+        let filtered = allSubmissions;
+        if (statusFilter !== 'all') {
+            filtered = filtered.filter(s => s.status === statusFilter);
+        }
+        if (search) {
+            filtered = filtered.filter(s => {
+                const name = s.student?.name?.toLowerCase() || '';
+                const regNo = s.student?.registerNumber?.toLowerCase() || '';
+                const taskTitle = (s.task?.title || '').toLowerCase();
+                return name.includes(search) || regNo.includes(search) || taskTitle.includes(search);
+            });
+        }
+        renderTable(filtered);
+    }
+
+    // ── Render table rows ────────────────────────────────────────
+    function renderTable(submissions) {
+        const tbody = document.getElementById('submissionsBody');
+        if (!submissions || submissions.length === 0) {
+            showEmpty('No submissions found matching your filters.');
+            return;
+        }
+
+        let html = '';
+        submissions.forEach((sub, i) => {
+            const student = sub.student || {};
+            const task = sub.task || {};
+            const subDate = sub.submittedAt ? new Date(sub.submittedAt).toLocaleString('en-IN', {
+                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            }) : '--';
+            const score = sub.score !== undefined ? sub.score : '--';
+            const maxScore = sub.maxScore || '--';
+            const pct = sub.percentage !== undefined ? sub.percentage : null;
+
+            let scoreClass = 'mid';
+            if (pct !== null) {
+                if (pct >= 70) scoreClass = 'high';
+                else if (pct < 40) scoreClass = 'low';
+            }
+
+            html += `<tr onclick="viewDetail('${sub._id}')">
+                <td style="color:#83958d;font-weight:600">${i + 1}</td>
+                <td>
+                    <div class="student-cell">
+                        <b>${student.name || 'Unknown'}</b>
+                        <small>${student.registerNumber || student.studentId || '--'}</small>
+                    </div>
+                </td>
+                <td>
+                    <div class="student-cell">
+                        <b>${student.department || '--'}</b>
+                        <small>${student.academicYear || '--'} Year</small>
+                    </div>
+                </td>
+                <td style="font-weight:600;color:#193f2f">${task.title || 'Unknown Task'}</td>
+                <td style="font-size:11px;color:#647c70">${subDate}</td>
+                <td><span class="score-badge ${scoreClass}">${score}/${maxScore}${pct !== null ? ' (' + pct + '%)' : ''}</span></td>
+                <td><span class="status-pill ${sub.status || 'submitted'}">${sub.status || 'submitted'}</span></td>
+                <td>
+                    <div class="action-btns" onclick="event.stopPropagation()">
+                        <button onclick="viewDetail('${sub._id}')">👁 View</button>
+                        ${sub.status === 'submitted' ? `<button onclick="openGradeModal('${sub._id}')">✏️ Grade</button>` : ''}
+                    </div>
+                </td>
+            </tr>`;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function showEmpty(msg) {
+        document.getElementById('submissionsBody').innerHTML =
+            `<tr><td colspan="8" class="empty-subs"><span>📭</span>${msg}</td></tr>`;
+    }
+
+    // ── View detail modal ────────────────────────────────────────
+    function viewDetail(subId) {
+        const sub = allSubmissions.find(s => s._id === subId);
+        if (!sub) return;
+
+        const student = sub.student || {};
+        const task = sub.task || {};
+        const questions = task.questions || [];
+        const answers = sub.answers || {};
+        const subDate = sub.submittedAt ? new Date(sub.submittedAt).toLocaleString('en-IN', {
+            day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        }) : '--';
+
+        let answersHtml = '';
+        if (questions.length > 0) {
+            questions.forEach((q, qi) => {
+                const qId = q._id;
+                const studentAns = answers[qId] || {};
+                const sAnswer = studentAns.studentAnswer;
+                const isCorrect = studentAns.isCorrect;
+                const pts = studentAns.pointsAwarded || 0;
+                const maxPts = studentAns.maxScore || q.maxScore || 1;
+
+                let answerDisplay = '';
+                if (q.questionType === 'mcq') {
+                    const selectedIdx = parseInt(sAnswer);
+                    const selectedText = !isNaN(selectedIdx) && q.options ? q.options[selectedIdx] : '(No answer)';
+                    const correctClass = isCorrect ? 'correct' : (sAnswer !== null && sAnswer !== undefined ? 'incorrect' : '');
+                    answerDisplay = `
+                        <div class="answer-label">Student's Answer</div>
+                        <div class="student-answer ${correctClass}">${selectedText}</div>
+                        <div class="answer-label">Correct Answer</div>
+                        <div class="student-answer correct">${q.correctAnswer || '--'}</div>
+                        <div class="answer-result ${isCorrect ? 'correct' : 'incorrect'}">
+                            ${isCorrect ? '✓ Correct' : '✗ Incorrect'} — ${pts}/${maxPts} marks
+                        </div>`;
+                } else if (q.questionType === 'coding') {
+                    answerDisplay = `
+                        <div class="answer-label">Student's Code</div>
+                        <div class="code-display">${escapeHtml(sAnswer || '(No code submitted)')}</div>
+                        <div class="answer-result" style="color:#83958d;margin-top:6px">
+                            ${pts}/${maxPts} marks ${sub.status === 'submitted' ? '(Pending manual review)' : '(Graded)'}
+                        </div>`;
+                } else if (q.questionType === 'written') {
+                    answerDisplay = `
+                        <div class="answer-label">Student's Answer</div>
+                        <div class="student-answer">${escapeHtml(sAnswer || '(No answer submitted)')}</div>
+                        <div class="answer-result" style="color:#83958d;margin-top:6px">
+                            ${pts}/${maxPts} marks ${sub.status === 'submitted' ? '(Pending manual review)' : '(Graded)'}
+                        </div>`;
+                }
+
+                answersHtml += `
+                    <div class="answer-card">
+                        <div class="q-header">
+                            <b>Q${qi + 1}. ${escapeHtml(q.questionText || '')}</b>
+                            <span class="q-type ${q.questionType}">${q.questionType?.toUpperCase()}</span>
+                        </div>
+                        ${answerDisplay}
+                    </div>`;
+            });
+        } else {
+            // Answers stored as object without question details – show raw
+            answersHtml = '<div style="padding:16px;color:#83958d;font-size:12px;">Question details not available in this submission.</div>';
+            for (const [qId, ans] of Object.entries(answers)) {
+                const a = typeof ans === 'object' ? ans : { studentAnswer: ans };
+                answersHtml += `
+                    <div class="answer-card">
+                        <div class="q-header"><b>Question ${qId.slice(-6)}</b>
+                            <span class="q-type ${a.questionType || 'mcq'}">${(a.questionType || 'mcq').toUpperCase()}</span>
+                        </div>
+                        <div class="answer-label">Answer</div>
+                        <div class="student-answer">${escapeHtml(String(a.studentAnswer ?? '(none)'))}</div>
+                        <div class="answer-result" style="color:${a.isCorrect ? '#0d8b55' : '#83958d'}">
+                            ${a.isCorrect ? '✓ Correct' : a.questionType === 'mcq' ? '✗ Incorrect' : 'Pending'} — ${a.pointsAwarded || 0}/${a.maxScore || 1} marks
+                        </div>
+                    </div>`;
+            }
+        }
+
+        const pct = sub.percentage !== undefined ? sub.percentage : '--';
+        const overlay = document.getElementById('detailOverlay');
+        overlay.innerHTML = `
+            <div class="detail-overlay" onclick="if(event.target===this)closeDetail()">
+                <div class="detail-card">
+                    <button class="close-btn" onclick="closeDetail()">✕</button>
+                    <div class="detail-header">
+                        <h2>📋 ${task.title || 'Assessment Submission'}</h2>
+                        <small>${student.name || 'Unknown'} (${student.registerNumber || student.studentId || '--'}) • ${student.department || '--'} • ${student.academicYear || '--'} Year</small>
+                    </div>
+                    <div class="detail-meta">
+                        <div class="detail-meta-item"><small>Score</small><b>${sub.score ?? '--'} / ${sub.maxScore || '--'}</b></div>
+                        <div class="detail-meta-item"><small>Percentage</small><b>${pct}%</b></div>
+                        <div class="detail-meta-item"><small>Submitted</small><b>${subDate}</b></div>
+                    </div>
+                    <h3 style="font-size:13px;color:#3a5a48;margin-bottom:12px;">📝 Answers (${questions.length || Object.keys(answers).length} questions)</h3>
+                    ${answersHtml}
+
+                    ${sub.status === 'submitted' ? `
+                    <div class="grade-section" style="margin-top:20px;padding:16px;background:#f0f6f2;border-radius:10px;">
+                        <h3 style="font-size:13px;color:#193f2f;margin-bottom:10px;">✏️ Grade This Submission</h3>
+                        <label>Total Score (Max: ${sub.maxScore || 0})</label>
+                        <input type="number" id="gradeScore_${sub._id}" min="0" max="${sub.maxScore || 100}" value="${sub.score || 0}">
+                        <label style="margin-top:8px">Feedback</label>
+                        <textarea id="gradeFeedback_${sub._id}" rows="3" placeholder="Enter feedback for the student...">${sub.feedback || ''}</textarea>
+                        <div class="grade-row" style="margin-top:10px;">
+                            <button onclick="submitGrade('${sub._id}')">✓ Save Grade</button>
+                        </div>
+                    </div>` : (sub.feedback ? `
+                    <div style="margin-top:16px;padding:14px;background:#f0f6f2;border-radius:10px;">
+                        <div style="font-size:10px;color:#83958d;font-weight:600;margin-bottom:4px;">CDC Feedback</div>
+                        <div style="font-size:12px;color:#193f2f;">${escapeHtml(sub.feedback)}</div>
+                    </div>` : '')}
+                </div>
+            </div>`;
+    }
+
+    function openGradeModal(subId) {
+        viewDetail(subId);
+        // Scroll to grade section within the modal
+        setTimeout(() => {
+            const gradeEl = document.querySelector('.grade-section');
+            if (gradeEl) gradeEl.scrollIntoView({ behavior: 'smooth' });
+        }, 200);
+    }
+
+    function closeDetail() {
+        document.getElementById('detailOverlay').innerHTML = '';
+    }
+
+    // ── Submit grade ─────────────────────────────────────────────
+    async function submitGrade(subId) {
+        const scoreEl = document.getElementById(`gradeScore_${subId}`);
+        const feedbackEl = document.getElementById(`gradeFeedback_${subId}`);
+        if (!scoreEl) return;
+
+        const score = parseInt(scoreEl.value);
+        const feedback = feedbackEl ? feedbackEl.value : '';
+
+        if (isNaN(score) || score < 0) {
+            alert('Please enter a valid score.');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${SUB_API}/api/submissions/${subId}/grade`, {
+                method: 'PATCH',
+                headers: subAuthHeaders(),
+                body: JSON.stringify({ score, feedback })
+            });
+            if (res.ok) {
+                alert('Grade saved successfully!');
+                closeDetail();
+                loadSubmissions(); // Refresh
+            } else {
+                const err = await res.json();
+                alert('Failed to save grade: ' + (err.message || 'Unknown error'));
+            }
+        } catch (e) {
+            alert('Network error: ' + e.message);
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ── Init ─────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        loadSubmissions();
+    });
+    </script>
 </body>
 
 </html>

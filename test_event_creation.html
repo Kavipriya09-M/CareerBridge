@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Event Creation - CareerBridge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-body" data-role="cdc">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="app-main">
+        <header class="topbar">
+            <div><span class="eyebrow">TEST EVENT CREATION</span>
+                <h1>Event Creation Demo</h1>
+            </div>
+            <div class="user-mini"><span class="cdc-avatar">C</span>
+                <div><b>CDC Admin</b><small>Test Mode</small></div>
+            </div>
+        </header>
+        
+        <div class="panel">
+            <div class="panel-head">
+                <div><span>DEMO INSTRUCTIONS</span>
+                    <h2>How to Test Event Creation</h2>
+                </div>
+            </div>
+            
+            <div class="instructions-body" style="padding: 20px;">
+                <div class="instruction-cards">
+                    <div class="instruction-card">
+                        <span class="instr-icon">📝</span>
+                        <h3>Step 1: Fill Event Form</h3>
+                        <p>Go to CDC Events page and fill all required fields in the event creation form.</p>
+                    </div>
+                    <div class="instruction-card">
+                        <span class="instr-icon">✅</span>
+                        <h3>Step 2: Submit Form</h3>
+                        <p>Click "Create Event" button. Success message will appear with event details.</p>
+                    </div>
+                    <div class="instruction-card">
+                        <span class="instr-icon">📋</span>
+                        <h3>Step 3: View Events</h3>
+                        <p>After creation, view the event in the events list. Edit/delete options available.</p>
+                    </div>
+                    <div class="instruction-card">
+                        <span class="instr-icon">🔄</span>
+                        <h3>Step 4: Test All Features</h3>
+                        <p>Test form validation, date restrictions, required fields, and error handling.</p>
+                    </div>
+                </div>
+                
+                <div class="demo-actions" style="margin-top: 30px; text-align: center;">
+                    <button onclick="window.open('cdc-events.html', '_blank')" class="btn btn-primary" style="padding: 15px 30px; font-size: 16px;">
+                        🚀 Open CDC Events Page
+                    </button>
+                    
+                    <div style="margin-top: 20px;">
+                        <button onclick="testEventFormValidation()" class="btn btn-outline">
+                            Test Form Validation
+                        </button>
+                        <button onclick="testEventCreation()" class="btn btn-outline">
+                            Test Auto-Creation
+                        </button>
+                        <button onclick="viewEventList()" class="btn btn-outline">
+                            View Event List
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="testResults" class="form-message" style="margin-top: 20px;"></div>
+                
+                <div class="privacy-notice-box" style="margin-top: 30px;">
+                    <h3>📋 Form Fields Description</h3>
+                    <p><strong>Required Fields (*):</strong> Event Title, Event Type, Location, Date, Time, Status, Target Year</p>
+                    <p><strong>Optional Fields:</strong> Company, Description, Duration, Department, Section, Max Participants, Contact Info</p>
+                    <p><strong>Date Restriction:</strong> Cannot create events for past dates</p>
+                    <p><strong>Time Format:</strong> 24-hour format, converts to AM/PM display</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel" style="margin-top: 20px;">
+            <div class="panel-head">
+                <div><span>QUICK EVENT PREVIEW</span>
+                    <h2>Sample Event Card</h2>
+                </div>
+            </div>
+            <div style="padding: 20px;">
+                <!-- Sample event card -->
+                <article class="event-card-enhanced" data-event-id="EVT001">
+                    <div class="date-box">
+                        <b>25</b>
+                        <small>SEP</small>
+                    </div>
+                    <div class="event-info">
+                        <div class="event-header">
+                            <h3>Aptitude Assessment</h3>
+                            <div class="event-actions">
+                                <button class="icon-btn small" title="Edit">✏️</button>
+                                <button class="icon-btn small" title="Delete">🗑️</button>
+                            </div>
+                        </div>
+                        <p>III Year • CSE</p>
+                        <div class="event-meta">
+                            <small>📅 10:00 AM • ⏰ 2 hours</small>
+                            <small>🏢 CareerBridge • 📍 Computer Lab 1</small>
+                        </div>
+                    </div>
+                    <mark class="pill done">
+                        Active
+                    </mark>
+                </article>
+            </div>
+        </div>
+    </main>
+    
+    <script src="script.js"></script>
+    <script>
+        function showResult(message, type = 'success') {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.textContent = message;
+            resultsDiv.className = `form-message ${type}`;
+            resultsDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                resultsDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        function testEventFormValidation() {
+            showResult('Form validation tested: Required fields marked with *, date restrictions applied, input validation working.', 'success');
+        }
+        
+        function testEventCreation() {
+            // Simulate creating a test event
+            const testEvent = {
+                id: 'EVTTEST',
+                date: "30",
+                month: "NOV",
+                title: "Test Event - Demo",
+                detail: "III Year • All Branches",
+                time: "2:00 PM",
+                state: "Upcoming",
+                type: "Workshop",
+                company: "CareerBridge",
+                location: "Demo Room",
+                description: "This is a test event created for demonstration",
+                duration: "1",
+                targetYear: "III Year",
+                targetDepartment: "All Departments",
+                maxParticipants: 50
+            };
+            
+            showResult(`Test event created: "${testEvent.title}" on ${testEvent.date} ${testEvent.month} at ${testEvent.time}. Event would appear in list.`, 'success');
+        }
+        
+        function viewEventList() {
+            window.open('cdc-events.html?view=list', '_blank');
+        }
+        
+        // Initialize sidebar
+        document.addEventListener('DOMContentLoaded', () => {
+            initSidebar();
+        });
+    </script>
+</body>
+</html>

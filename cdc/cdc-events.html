@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>PlacementPro | CDC Events</title>
-    <link rel="stylesheet" href="style.css">
-</head>
+    <link rel="stylesheet" href="../style.css">
+ </head>
 
 <body class="app-body" data-role="cdc">
     <aside class="sidebar" id="sidebar"></aside>
@@ -22,13 +22,179 @@
         <section class="panel">
             <div class="panel-head">
                 <div><span>EVENT MANAGEMENT</span>
-                    <h2>Upcoming Events</h2>
-                </div><button class="btn btn-primary" onclick="demoAction('Create event')">+ Create Event</button>
+                    <h2>Create New Event</h2>
+                </div>
+                <button class="btn btn-outline" onclick="showEventList()">← Back to Events</button>
             </div>
-            <div id="cdcAllEvents" class="event-grid"></div>
+            
+            <div id="eventCreationForm" class="event-creation-form">
+                <form id="createEventForm" onsubmit="createEvent(event)">
+                    <div class="form-section">
+                        <h3>📋 Event Basic Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="eventTitle">Event Title *</label>
+                                <input type="text" id="eventTitle" name="title" placeholder="Eg: Campus Recruitment Drive - TCS" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventType">Event Type *</label>
+                                <select id="eventType" name="type" required>
+                                    <option value="">Select Event Type</option>
+                                    <option value="Placement Drive">Placement Drive</option>
+                                    <option value="Campus Interview">Campus Interview</option>
+                                    <option value="Aptitude Test">Aptitude Test</option>
+                                    <option value="Coding Challenge">Coding Challenge</option>
+                                    <option value="Workshop">Workshop</option>
+                                    <option value="Seminar">Seminar</option>
+                                    <option value="Training Session">Training Session</option>
+                                    <option value="Mock Interview">Mock Interview</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="eventCompany">Company/Organization</label>
+                                <input type="text" id="eventCompany" name="company" placeholder="Eg: Tata Consultancy Services (TCS)">
+                            </div>
+                            <div class="form-group">
+                                <label for="eventLocation">Location/Venue *</label>
+                                <input type="text" id="eventLocation" name="location" placeholder="Eg: Main Auditorium, Block A" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="eventDescription">Event Description</label>
+                            <textarea id="eventDescription" name="description" rows="3" placeholder="Brief description about the event, agenda, and important details..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>📅 Event Schedule</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="eventDate">Event Date *</label>
+                                <input type="date" id="eventDate" name="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventTime">Event Time *</label>
+                                <input type="time" id="eventTime" name="time" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="eventDuration">Duration (hours)</label>
+                                <input type="number" id="eventDuration" name="duration" min="1" max="24" value="2" placeholder="Eg: 2">
+                            </div>
+                            <div class="form-group">
+                                <label for="eventStatus">Status *</label>
+                                <select id="eventStatus" name="status" required>
+                                    <option value="Upcoming">Upcoming</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>🎯 Target Audience</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="targetYear">Target Year *</label>
+                                <select id="targetYear" name="targetYear" required>
+                                    <option value="All Years">All Years</option>
+                                    <option value="II Year">II Year</option>
+                                    <option value="III Year" selected>III Year</option>
+                                    <option value="IV Year">IV Year</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="targetDepartment">Target Department</label>
+                                <select id="targetDepartment" name="targetDepartment">
+                                    <option value="All Departments">All Departments</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="IT">IT</option>
+                                    <option value="AIML">AIML</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="EEE">EEE</option>
+                                    <option value="MECH">MECH</option>
+                                    <option value="CIVIL">CIVIL</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="targetSection">Target Section</label>
+                                <select id="targetSection" name="targetSection">
+                                    <option value="All Sections">All Sections</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="maxParticipants">Max Participants</label>
+                                <input type="number" id="maxParticipants" name="maxParticipants" min="1" max="1000" placeholder="Eg: 200">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>📝 Additional Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contactPerson">Contact Person</label>
+                                <input type="text" id="contactPerson" name="contactPerson" placeholder="Eg: Mr. John, HR Manager">
+                            </div>
+                            <div class="form-group">
+                                <label for="contactEmail">Contact Email</label>
+                                <input type="email" id="contactEmail" name="contactEmail" placeholder="Eg: hr@company.com">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="registrationLink">Registration Link</label>
+                                <input type="url" id="registrationLink" name="registrationLink" placeholder="https://forms.google.com/...">
+                            </div>
+                            <div class="form-group">
+                                <label for="eventMaterials">Event Materials</label>
+                                <input type="text" id="eventMaterials" name="materials" placeholder="Eg: Bring laptop, resume, ID card">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            ✅ Create Event
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="resetEventForm()">
+                            ↻ Reset Form
+                        </button>
+                        <button type="button" class="btn btn-text" onclick="showEventList()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div id="eventListSection" class="event-list-section" style="display: none;">
+                <div class="panel-head">
+                    <div><span>EVENT MANAGEMENT</span>
+                        <h2>Upcoming Events</h2>
+                    </div>
+                    <button class="btn btn-primary" onclick="showCreateForm()">+ Create New Event</button>
+                </div>
+                <div id="cdcAllEvents" class="event-grid"></div>
+            </div>
         </section>
     </main>
-    <script src="script.js"></script>
+    <script src="../script.js"></script>
 </body>
 
 </html>

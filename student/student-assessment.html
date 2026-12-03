@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>PlacementPro | Assessment</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="assessment.css">
+</head>
+<body class="app-body" data-role="student">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="app-main" id="assessmentMain">
+        <!-- Phase 1: Pre-Assessment Instructions -->
+        <div id="preAssessment" class="assessment-phase">
+            <header class="topbar">
+                <div>
+                    <span class="eyebrow">PLACEMENT ASSESSMENT</span>
+                    <h1 id="assessmentTitle">Loading Assessment...</h1>
+                </div>
+                <div class="user-mini"><span id="userAvatar">K</span>
+                    <div><b id="userName">Student</b><small id="userInfo">Loading...</small></div>
+                </div>
+            </header>
+
+            <section class="panel assessment-instructions-panel">
+                <div class="panel-head">
+                    <div><span>📹 CAMERA MONITORING</span>
+                        <h2>Assessment Instructions</h2>
+                    </div>
+                </div>
+                <div class="instructions-body">
+                    <div class="instruction-cards">
+                        <div class="instruction-card">
+                            <span class="instr-icon">🎥</span>
+                            <h3>Camera Required</h3>
+                            <p>Your webcam must remain active throughout the assessment for monitoring purposes.</p>
+                        </div>
+                        <div class="instruction-card">
+                            <span class="instr-icon">👤</span>
+                            <h3>Stay Visible</h3>
+                            <p>Your face must be visible in the camera frame at all times. Absences will be recorded.</p>
+                        </div>
+                        <div class="instruction-card">
+                            <span class="instr-icon">📱</span>
+                            <h3>No Phone Usage</h3>
+                            <p>Mobile phone usage will be detected and recorded. Keep phones away from your desk.</p>
+                        </div>
+                        <div class="instruction-card">
+                            <span class="instr-icon">⚠️</span>
+                            <h3>Tab Switching Logged</h3>
+                            <p>Switching browser tabs or opening new windows during the assessment will be recorded.</p>
+                        </div>
+                    </div>
+
+                    <div class="privacy-notice-box">
+                        <h3>🔒 Privacy Notice</h3>
+                        <p>Your camera stream is used only for <strong>live monitoring</strong> during the assessment. No audio or video recordings are stored permanently. Only monitoring event logs (timestamps and event types) are retained for academic integrity review.</p>
+                    </div>
+
+                    <div class="assessment-meta-info">
+                        <div class="meta-item"><span>📅</span><div><small>Date</small><b id="metaDate">--</b></div></div>
+                        <div class="meta-item"><span>⏰</span><div><small>Duration</small><b id="metaDuration">--</b></div></div>
+                        <div class="meta-item"><span>📝</span><div><small>Questions</small><b id="metaQuestions">--</b></div></div>
+                        <div class="meta-item"><span>🎯</span><div><small>Max Score</small><b id="metaScore">--</b></div></div>
+                    </div>
+
+                    <div class="camera-check-section" id="cameraCheckSection">
+                        <h3>Camera Check</h3>
+                        <div class="camera-check-preview" id="cameraCheckPreview">
+                            <div class="camera-placeholder">
+                                <span>📹</span>
+                                <p>Click the button below to check your camera</p>
+                            </div>
+                        </div>
+                        <div id="cameraCheckStatus" class="camera-check-status">
+                            <span class="status-dot pending"></span>
+                            <span>Camera not checked yet</span>
+                        </div>
+                        <button class="btn btn-primary" id="checkCameraBtn" onclick="checkCamera()">
+                            🎥 Check Camera
+                        </button>
+                    </div>
+
+                    <div class="consent-box">
+                        <label class="consent-label">
+                            <input type="checkbox" id="consentCheckbox">
+                            <span>I understand and consent to camera monitoring during this assessment. I agree that monitoring events will be recorded for academic integrity review.</span>
+                        </label>
+                    </div>
+
+                    <div class="pre-actions">
+                        <button class="btn btn-primary" id="startAssessmentBtn" disabled onclick="beginAssessment()">
+                            ▶ Start Assessment
+                        </button>
+                        <a href="student-tasks.html" class="btn btn-outline">← Back to Tasks</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Phase 2: Live Assessment -->
+        <div id="liveAssessment" class="assessment-phase" style="display:none;">
+            <!-- Warning Toast Container -->
+            <div id="warningContainer" class="warning-container"></div>
+
+            <header class="assessment-topbar">
+                <div class="assess-top-left">
+                    <span class="brand-mark">P</span>
+                    <div>
+                        <b id="liveTitle">Assessment</b>
+                        <small id="liveSubtitle">In Progress</small>
+                    </div>
+                </div>
+                <div class="assess-top-center">
+                    <div class="timer-display" id="timerDisplay">
+                        <span class="timer-label">TIME REMAINING</span>
+                        <span class="timer-value" id="timerValue">00:00:00</span>
+                    </div>
+                </div>
+                <div class="assess-top-right">
+                    <div class="status-indicators">
+                        <span class="status-badge" id="cameraBadge" title="Camera Status">
+                            <span class="status-led green"></span> Camera
+                        </span>
+                        <span class="status-badge" id="faceBadge" title="Face Detection">
+                            <span class="status-led green"></span> Present
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="assessment-layout">
+                <!-- Questions Panel -->
+                <div class="questions-panel">
+                    <div class="questions-header">
+                        <h2>Assessment Questions</h2>
+                        <div class="question-progress">
+                            <span id="questionProgress">0/0</span> answered
+                        </div>
+                    </div>
+                    <div id="questionsContainer" class="questions-container">
+                        <!-- Questions rendered here -->
+                    </div>
+                    <div class="submit-section">
+                        <button class="btn btn-primary" id="submitBtn" onclick="submitAssessment()">
+                            ✔ Submit Assessment
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Monitoring Panel -->
+                <div class="monitoring-panel">
+                    <div class="camera-preview-box">
+                        <div class="camera-live-indicator">
+                            <span class="live-dot"></span> LIVE
+                        </div>
+                        <video id="cameraVideo" autoplay muted playsinline></video>
+                        <canvas id="detectionCanvas" style="display:none;"></canvas>
+                    </div>
+
+                    <div class="monitoring-stats">
+                        <h3>Monitoring Status</h3>
+                        <div class="monitor-stat">
+                            <span class="monitor-icon">🎥</span>
+                            <div><small>Camera</small><b id="monCameraStatus">Connected</b></div>
+                        </div>
+                        <div class="monitor-stat">
+                            <span class="monitor-icon">👤</span>
+                            <div><small>Presence</small><b id="monFaceStatus">Detected</b></div>
+                        </div>
+                        <div class="monitor-stat">
+                            <span class="monitor-icon">⚠️</span>
+                            <div><small>Warnings</small><b id="monWarnings">0</b></div>
+                        </div>
+                    </div>
+
+                    <div class="event-log">
+                        <h3>Event Log</h3>
+                        <div id="eventLog" class="event-log-list">
+                            <div class="event-item ok">
+                                <span>✔</span>
+                                <div><small id="assessmentStartTimeLog">--</small><span>Assessment started</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="camera-retry-section" id="cameraRetrySection" style="display:none;">
+                        <p>⚠️ Camera disconnected</p>
+                        <button class="btn btn-outline" onclick="retryCamera()">🔄 Retry Camera</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 3: Submission Confirmation -->
+        <div id="submitConfirmation" class="assessment-phase" style="display:none;">
+            <div class="confirmation-card">
+                <div class="confirm-icon">✓</div>
+                <h1>Assessment Submitted Successfully!</h1>
+                <div class="confirm-details">
+                    <div class="confirm-row"><span>Assessment</span><b id="confirmTitle">--</b></div>
+                    <div class="confirm-row"><span>Score</span><b id="confirmScore">--</b></div>
+                    <div class="confirm-row"><span>Duration</span><b id="confirmDuration">--</b></div>
+                    <div class="confirm-row"><span>Warnings</span><b id="confirmWarnings">0</b></div>
+                </div>
+                <p class="confirm-note">Your responses have been recorded. The CDC will review your assessment and monitoring logs.</p>
+                <a href="student-tasks.html" class="btn btn-primary">← Back to My Tasks</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="../script.js"></script>
+    <!-- TensorFlow.js and COCO-SSD for Phone Detection -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+    
+    <!-- Use the fixed assessment script -->
+    <script src="assessment_fixed.js"></script>
+</body>
+</html>

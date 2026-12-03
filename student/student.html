@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>PlacementPro | Student Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../style.css">
 </head>
 
 <body class="app-body" data-role="student">
@@ -59,6 +59,21 @@
         </section>
         <section class="panel">
             <div class="panel-head">
+                <div><span>ATTENDANCE & WORKING HOURS</span>
+                    <h2>Today's Attendance</h2>
+                </div>
+            </div>
+            <div class="attendance-info" id="attendanceInfo" style="padding: 20px; text-align: center;">
+                <div style="margin-bottom: 20px;">
+                    <div style="font-size: 48px; color: #0d8b55; margin-bottom: 10px;">📊</div>
+                    <h3 style="margin: 0 0 10px 0;">Loading your attendance...</h3>
+                    <p style="color: #647c70; margin: 0;">Fetching today's attendance status and working hours</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="panel">
+            <div class="panel-head">
                 <div><span>PLACEMENT ACTIVITIES</span>
                     <h2>Upcoming Events</h2>
                 </div><a href="student-events.html">View All →</a>
@@ -66,7 +81,7 @@
             <div id="dashboardEvents" class="event-list"></div>
         </section>
     </main>
-    <script src="script.js"></script>
+    <script src="../script.js"></script>
 </body>
 
 </html>

@@ -4,44 +4,591 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>PlacementPro | Company Drives</title>
-    <link rel="stylesheet" href="style.css">
+    <title>PlacementPro | Company Drives Management</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .drive-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e3ece7;
+            padding-bottom: 15px;
+        }
+        .drive-tab {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e3ece7;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .drive-tab.active {
+            background: #0d8b55;
+            color: white;
+            border-color: #0d8b55;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .drive-card-enhanced {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .drive-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .company-logo-large {
+            width: 60px;
+            height: 60px;
+            background: #0d8b55;
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        .company-info {
+            flex: 1;
+        }
+        .drive-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .meta-tag {
+            background: #f5f9f7;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #647c70;
+        }
+        .drive-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0d8b55;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #647c70;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .drive-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e3ece7;
+        }
+        .form-section {
+            background: white;
+            border: 1px solid #dfebe4;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .form-section-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e3ece7;
+        }
+        .form-section-header h3 {
+            color: #193f2f;
+            margin-bottom: 5px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #193f2f;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dfebe4;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .skill-tag {
+            background: #e3ece7;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .round-config {
+            background: #f8f9fa;
+            border: 1px solid #e3ece7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .round-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .application-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dfebe4;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        .application-item {
+            padding: 12px;
+            border-bottom: 1px solid #e3ece7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .application-item:last-child {
+            border-bottom: none;
+        }
+        .application-status {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .status-applied { background: #cce5ff; color: #004085; }
+        .status-shortlisted { background: #fff3cd; color: #856404; }
+        .status-selected { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .student-search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .student-search input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #dfebe4;
+            border-radius: 5px;
+        }
+        .company-logo-preview {
+            width: 100px;
+            height: 100px;
+            background: #0d8b55;
+            color: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+    </style>
 </head>
 
 <body class="app-body" data-role="cdc">
     <aside class="sidebar" id="sidebar"></aside>
     <main class="app-main">
         <header class="topbar">
-            <div><span class="eyebrow">CDC PORTAL / COMPANIES</span>
-                <h1>Company Drives</h1>
+            <div><span class="eyebrow">CDC PORTAL / COMPANY DRIVES</span>
+                <h1>Company Drives Management</h1>
             </div>
-            <div class="user-mini"><span class="cdc-avatar">C</span>
-                <div><b>CDC Admin</b><small>Placement Cell</small></div>
+            <div class="top-actions">
+                <button class="icon-btn">🔔<i>5</i></button>
+                <div class="user-mini"><span class="cdc-avatar">C</span>
+                    <div><b>CDC Admin</b><small>Placement Cell</small></div>
+                </div>
             </div>
         </header>
-        <section class="drive-grid">
-            <article class="drive-card">
-                <div class="company-logo">TCS</div>
-                <h2>Tata Consultancy Services</h2>
-                <p>Software Engineer • 4.5 LPA</p><span>III / IV • CSE</span><button class="btn btn-outline"
-                    onclick="demoAction('TCS management')">Manage Drive</button>
-            </article>
-            <article class="drive-card">
-                <div class="company-logo blue-bg">INF</div>
-                <h2>Infosys</h2>
-                <p>Systems Engineer • 5.0 LPA</p><span>III / IV • CSE, IT</span><button class="btn btn-outline"
-                    onclick="demoAction('Infosys management')">Manage Drive</button>
-            </article>
-            <article class="drive-card">
-                <div class="company-logo purple-bg">ACC</div>
-                <h2>Accenture</h2>
-                <p>Associate Software Engineer • 6.0 LPA</p><span>III / IV</span><button class="btn btn-outline"
-                    onclick="demoAction('Accenture management')">Manage Drive</button>
-            </article>
+
+        <div class="drive-tabs">
+            <div class="drive-tab active" onclick="switchDriveTab('active')">🏢 Active Drives</div>
+            <div class="drive-tab" onclick="switchDriveTab('create')">➕ Create Drive</div>
+            <div class="drive-tab" onclick="switchDriveTab('applications')">📥 Applications</div>
+            <div class="drive-tab" onclick="switchDriveTab('reports')">📊 Drive Reports</div>
+        </div>
+
+        <!-- Active Drives Tab -->
+        <div id="activeTab" class="tab-content active">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>ACTIVE COMPANY DRIVES</span>
+                        <h2>Manage Placement Drives</h2>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="driveStatusFilter" onchange="filterDrives()">
+                            <option value="all">All Status</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="active">Active</option>
+                            <option value="closed">Closed</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                        <select id="driveDepartmentFilter" onchange="filterDrives()">
+                            <option value="all">All Departments</option>
+                            <option value="cse">CSE</option>
+                            <option value="it">IT</option>
+                            <option value="aiml">AIML</option>
+                            <option value="all_depts">All Departments</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="drivesList">
+                    <!-- Drives will be loaded here -->
+                </div>
             </div>
-        </section>
+        </div>
+
+        <!-- Create Drive Tab -->
+        <div id="createTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>CREATE NEW DRIVE</span>
+                        <h2>Company Drive Configuration</h2>
+                    </div>
+                </div>
+
+                <form id="driveForm" onsubmit="createDrive(event)">
+                    <!-- Company Information -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>🏢 Company Information</h3>
+                            <small>Enter company details and job information</small>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Company Name *</label>
+                                <input type="text" name="companyName" placeholder="Eg: Google, Amazon, Microsoft" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Company Logo/Initials</label>
+                                <input type="text" name="companyLogo" placeholder="Eg: GOOG, AMZN, MSFT" maxlength="4">
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Job Role *</label>
+                                <input type="text" name="jobRole" placeholder="Eg: Software Engineer, Data Analyst" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Job Type</label>
+                                <select name="jobType">
+                                    <option value="full_time">Full Time</option>
+                                    <option value="internship">Internship</option>
+                                    <option value="contract">Contract</option>
+                                    <option value="part_time">Part Time</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Job Description *</label>
+                            <textarea name="jobDescription" rows="4" placeholder="Describe the job responsibilities, expectations, and role..." required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Compensation and Benefits -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>💰 Compensation & Benefits</h3>
+                            <small>Configure salary package and benefits</small>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Salary Package (LPA) *</label>
+                                <input type="number" name="salaryPackage" min="0" max="100" step="0.1" placeholder="Eg: 6.5" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Additional Benefits</label>
+                                <input type="text" name="additionalBenefits" placeholder="Eg: Health Insurance, Stock Options, WFH">
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Job Location *</label>
+                                <input type="text" name="jobLocation" placeholder="Eg: Bangalore, Hyderabad, Remote" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Work Mode</label>
+                                <select name="workMode">
+                                    <option value="onsite">On-site</option>
+                                    <option value="remote">Remote</option>
+                                    <option value="hybrid">Hybrid</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Eligibility Criteria -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>🎯 Eligibility Criteria</h3>
+                            <small>Define eligibility requirements for students</small>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Minimum CGPA *</label>
+                                <input type="number" name="minCGPA" min="0" max="10" step="0.1" value="7.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Maximum Backlogs</label>
+                                <input type="number" name="maxBacklogs" min="0" max="10" value="0">
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Eligible Departments *</label>
+                                <select name="eligibleDepartments" multiple style="height: 120px;" required>
+                                    <option value="cse" selected>CSE</option>
+                                    <option value="it" selected>IT</option>
+                                    <option value="aiml">AIML</option>
+                                    <option value="ece">ECE</option>
+                                    <option value="eee">EEE</option>
+                                    <option value="mech">Mechanical</option>
+                                    <option value="civil">Civil</option>
+                                    <option value="all">All Departments</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Eligible Academic Years *</label>
+                                <select name="eligibleYears" multiple style="height: 120px;" required>
+                                    <option value="3" selected>III Year</option>
+                                    <option value="4" selected>IV Year</option>
+                                    <option value="2">II Year (Internship)</option>
+                                    <option value="all">All Years</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Required Skills -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>🛠️ Required Skills & Technologies</h3>
+                            <small>Specify technical skills and tools required</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Required Technical Skills *</label>
+                            <input type="text" name="requiredSkills" placeholder="Eg: Problem Solving, Algorithms, DBMS, OOP" required>
+                            <div class="skill-tags" id="requiredSkillsTags">
+                                <!-- Skills will be added here -->
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Programming Languages</label>
+                                <input type="text" name="programmingLanguages" placeholder="Eg: Java, Python, JavaScript">
+                            </div>
+                            <div class="form-group">
+                                <label>Tools & Technologies</label>
+                                <input type="text" name="toolsTechnologies" placeholder="Eg: AWS, Docker, React, Git">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Experience (if any)</label>
+                            <textarea name="expectedExperience" rows="2" placeholder="Describe any expected projects, internships, or experience..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Selection Process -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>🔄 Selection Process</h3>
+                            <small>Configure the selection rounds and process</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Selection Rounds *</label>
+                            <input type="number" name="selectionRounds" min="1" max="10" value="4" required>
+                        </div>
+                        <div id="roundsConfiguration">
+                            <!-- Rounds will be configured here -->
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <button type="button" class="btn btn-outline" onclick="addSelectionRound()">+ Add Round</button>
+                        </div>
+                    </div>
+
+                    <!-- Drive Timeline -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>📅 Drive Timeline</h3>
+                            <small>Schedule the drive dates and deadlines</small>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Application Start Date *</label>
+                                <input type="date" name="appStartDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Application Deadline *</label>
+                                <input type="date" name="appDeadline" required>
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Drive Start Date *</label>
+                                <input type="date" name="driveStartDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Expected Completion Date</label>
+                                <input type="date" name="completionDate">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Additional Instructions</label>
+                            <textarea name="additionalInstructions" rows="3" placeholder="Any additional instructions for students..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Drive Status -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3>📊 Drive Status</h3>
+                            <small>Configure drive visibility and status</small>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Drive Status *</label>
+                                <select name="driveStatus" required>
+                                    <option value="draft">Draft</option>
+                                    <option value="upcoming">Upcoming</option>
+                                    <option value="active" selected>Active</option>
+                                    <option value="closed">Closed</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Maximum Applications</label>
+                                <input type="number" name="maxApplications" min="0" placeholder="Leave empty for unlimited">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Drive Visibility</label>
+                            <select name="driveVisibility">
+                                <option value="public" selected>Public (Visible to all eligible students)</option>
+                                <option value="private">Private (By invitation only)</option>
+                                <option value="hidden">Hidden (Not visible to students)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="button" class="btn btn-outline" onclick="saveDriveAsDraft()">💾 Save as Draft</button>
+                        <button type="submit" class="btn btn-primary">🚀 Publish Drive</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Applications Tab -->
+        <div id="applicationsTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>STUDENT APPLICATIONS</span>
+                        <h2>Manage Applications</h2>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="applicationDriveFilter" onchange="filterApplications()">
+                            <option value="all">All Drives</option>
+                            <!-- Drives will be populated -->
+                        </select>
+                        <select id="applicationStatusFilter" onchange="filterApplications()">
+                            <option value="all">All Status</option>
+                            <option value="applied">Applied</option>
+                            <option value="shortlisted">Shortlisted</option>
+                            <option value="selected">Selected</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="applicationsContent">
+                    <!-- Applications will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reportsTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><span>DRIVE REPORTS</span>
+                        <h2>Analytics & Insights</h2>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="date" id="reportStartDate">
+                        <input type="date" id="reportEndDate">
+                        <button class="btn btn-outline" onclick="generateDriveReport()">Generate Report</button>
+                    </div>
+                </div>
+                <div id="driveReportContent">
+                    <!-- Reports will be generated here -->
+                </div>
+            </div>
+        </div>
     </main>
-    <script src="script.js"></script>
+
+    <!-- Drive Details Modal -->
+    <div id="driveDetailsModal" class="modal" style="display: none;">
+        <div class="modal-card" style="width: 800px; max-height: 80vh; overflow-y: auto;">
+            <button class="close" onclick="closeDriveDetails()">×</button>
+            <div id="driveDetailsContent">
+                <!-- Drive details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="cdc-drives.js"></script>
 </body>
 
 </html>

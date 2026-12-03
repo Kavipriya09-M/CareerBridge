@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerBridge - Test Access</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f4f8f5;
+            color: #163d2d;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #dfebe4;
+            box-shadow: 0 10px 30px rgba(24, 90, 58, 0.1);
+        }
+        h1 {
+            color: #0d8b55;
+            border-bottom: 2px solid #e0f5e8;
+            padding-bottom: 10px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .success {
+            background: #e0f5e8;
+            color: #0d8b55;
+            border: 1px solid #a6d5b9;
+        }
+        .info {
+            background: #e6f2f8;
+            color: #347ca5;
+            border: 1px solid #a6d5b9;
+        }
+        .btn {
+            display: inline-block;
+            background: #0d8b55;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #087044;
+        }
+        .btn-outline {
+            background: white;
+            color: #0d8b55;
+            border: 1px solid #0d8b55;
+        }
+        .btn-outline:hover {
+            background: #f4faf6;
+        }
+        .demo-credentials {
+            background: #f8fbf9;
+            border: 1px solid #e3ece7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .feature {
+            background: #f4faf6;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e3ece7;
+        }
+        .feature h3 {
+            margin-top: 0;
+            color: #0d8b55;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 CareerBridge Assessment Platform</h1>
+        
+        <div class="status success">
+            ✅ Server is running on http://localhost:5000
+        </div>
+        
+        <div class="demo-credentials">
+            <h2>Demo Credentials</h2>
+            <p><strong>CDC Admin:</strong> cdc@placementpro.com / cdc123</p>
+            <p><strong>Student Demo:</strong> student@placementpro.com / student123</p>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <h3>📝 Assessment Features</h3>
+                <ul>
+                    <li>MCQ Questions (Auto-graded)</li>
+                    <li>Coding Challenges</li>
+                    <li>Written Answers</li>
+                    <li>15-Minute Grace Period</li>
+                </ul>
+            </div>
+            <div class="feature">
+                <h3>🎥 Proctoring Features</h3>
+                <ul>
+                    <li>Camera Monitoring</li>
+                    <li>Face Detection</li>
+                    <li>Phone Detection</li>
+                    <li>Tab Switching Alerts</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>Quick Access</h2>
+        <a href="http://localhost:5000" class="btn" target="_blank">🏠 Go to Homepage</a>
+        <a href="http://localhost:5000/cdc/cdc.html" class="btn btn-outline" target="_blank">👨‍💼 CDC Dashboard</a>
+        <a href="http://localhost:5000/student/student.html" class="btn btn-outline" target="_blank">👨‍🎓 Student Portal</a>
+        
+        <div class="status info">
+            ℹ️ No MongoDB required! Data is stored in memory for this demo.
+        </div>
+        
+        <h2>Testing Instructions</h2>
+        <ol>
+            <li>Click "Go to Homepage" above</li>
+            <li>Select "Student Login" or "CDC Login"</li>
+            <li>Use demo credentials</li>
+            <li>Allow camera access when prompted</li>
+            <li>Test all assessment features</li>
+        </ol>
+        
+        <p><strong>Note:</strong> Server is running on this computer. Close terminal to stop server.</p>
+    </div>
+    
+    <script>
+        // Test if server is responsive
+        fetch('http://localhost:5000/api/auth/me')
+            .then(response => {
+                if (response.status === 401) {
+                    document.querySelector('.status.success').innerHTML = 
+                        '✅ Server is running (API responds correctly)';
+                }
+            })
+            .catch(error => {
+                document.querySelector('.status.success').className = 'status info';
+                document.querySelector('.status.info').innerHTML = 
+                    '⚠️ Server might not be running. Check terminal.';
+            });
+    </script>
+</body>
+</html>

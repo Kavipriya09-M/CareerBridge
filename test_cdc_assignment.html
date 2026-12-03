@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDC Assignment Test - CareerBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="student/assessment.css">
+</head>
+<body class="app-body" data-role="student">
+    <div class="container" style="max-width: 800px; margin: 40px auto; padding: 20px;">
+        <h1 style="color: #0d8b55; margin-bottom: 20px;">🏢 CDC Assignment Test</h1>
+        
+        <div class="panel" style="margin-bottom: 20px;">
+            <div class="panel-head">
+                <div><span>TEST SCENARIO</span>
+                    <h2>User Logout + Resume with CDC Questions</h2>
+                </div>
+            </div>
+            
+            <div style="padding: 20px;">
+                <h3 style="color: #347ca5; margin-bottom: 15px;">📋 Test Scenario:</h3>
+                <ol style="margin-left: 20px; margin-bottom: 20px;">
+                    <li>Student logs in and starts assessment</li>
+                    <li>Answers some questions</li>
+                    <li>Logs out in the middle</li>
+                    <li>Logs back in later</li>
+                    <li>Clicks "Start Assignment" again</li>
+                    <li><strong>SHOULD SEE:</strong> CDC-assigned questions with resume option</li>
+                </ol>
+                
+                <div class="cdc-assignment-info">
+                    <h4>🏢 CDC Question Assignment</h4>
+                    <p>Questions are assigned by Career Development Center administrators.</p>
+                    <p>When user resumes, they see the same CDC-assigned questions.</p>
+                    <p>Progress is automatically saved and restored.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel" style="margin-bottom: 20px;">
+            <div class="panel-head">
+                <div><span>TEST ACTIONS</span>
+                    <h2>Simulate CDC Assignment</h2>
+                </div>
+            </div>
+            
+            <div style="padding: 20px;">
+                <div class="form-row" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="taskId">Task ID</label>
+                        <input type="text" id="taskId" value="cdc_assignment_001" placeholder="Enter task ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="questionType">Question Type</label>
+                        <select id="questionType">
+                            <option value="aptitude_assessment">Aptitude Assessment</option>
+                            <option value="coding_test">Coding Test</option>
+                            <option value="technical_quiz">Technical Quiz</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button onclick="simulateCDCAssignment()" class="btn btn-primary">
+                        🏢 Simulate CDC Assignment
+                    </button>
+                    <button onclick="testResumeScenario()" class="btn btn-outline">
+                        🔄 Test Resume Scenario
+                    </button>
+                    <button onclick="clearTestData()" class="btn btn-text">
+                        🗑️ Clear Test Data
+                    </button>
+                </div>
+                
+                <div id="testResult" class="form-message" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <div class="panel-head">
+                <div><span>PREVIEW</span>
+                    <h2>CDC Question Preview</h2>
+                </div>
+            </div>
+            
+            <div style="padding: 20px;">
+                <!-- CDC Banner Preview -->
+                <div class="cdc-assignment-banner">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding: 15px; background: #e6f2f8; border-radius: 8px; border-left: 4px solid #347ca5;">
+                        <div style="font-size: 24px;">🏢</div>
+                        <div>
+                            <h3 style="color: #347ca5; margin: 0;">CDC-Assigned Questions</h3>
+                            <p style="color: #647c70; font-size: 12px; margin: 5px 0 0;">
+                                These questions have been assigned by Career Development Center.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CDC Question Preview -->
+                <div class="assessment-question">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <h3>Question 1: What is the capital of France? <span class="cdc-badge">🏢 CDC</span></h3>
+                    </div>
+                    <small style="color: #83958d; display: block; margin-bottom: 10px;">Assigned by: CDC Admin</small>
+                    <div class="options">
+                        <label><input type="radio" name="preview_q1" value="a"> London</label>
+                        <label><input type="radio" name="preview_q1" value="b"> Berlin</label>
+                        <label><input type="radio" name="preview_q1" value="c"> Paris</label>
+                        <label><input type="radio" name="preview_q1" value="d"> Madrid</label>
+                    </div>
+                    <div class="question-meta">
+                        <small>Marks: 2</small>
+                    </div>
+                </div>
+                
+                <div class="cdc-evaluation-notice">
+                    <strong>🏢 CDC Evaluation:</strong> These questions will be evaluated by Career Development Center.
+                    Your answers are automatically saved and can be resumed later.
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px; padding: 20px; background: #f4faf6; border-radius: 8px;">
+            <h3 style="color: #0d8b55; margin-bottom: 10px;">Ready to Test?</h3>
+            <p style="color: #647c70; margin-bottom: 15px;">Test the actual CDC assignment flow:</p>
+            <button onclick="window.open('student-assessment.html?taskId=cdc_assignment_001', '_blank')" class="btn btn-primary">
+                🚀 Open Assessment Page
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        function showResult(message, type = 'success') {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.textContent = message;
+            resultDiv.className = `form-message ${type}`;
+            resultDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                resultDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        function simulateCDCAssignment() {
+            const taskId = document.getElementById('taskId').value || 'cdc_assignment_001';
+            const questionType = document.getElementById('questionType').value;
+            
+            // Create CDC questions
+            const cdcQuestions = generateCDCTestQuestions(questionType);
+            
+            // Store in localStorage (simulating CDC assignment)
+            localStorage.setItem(`cdc_assigned_questions_${taskId}`, JSON.stringify(cdcQuestions));
+            
+            showResult(`✅ CDC questions assigned for task: ${taskId} (${cdcQuestions.length} questions)`, 'success');
+            
+            // Also simulate user progress
+            simulateUserProgress(taskId);
+        }
+        
+        function generateCDCTestQuestions(type) {
+            const questions = {
+                aptitude_assessment: [
+                    {
+                        id: 'cdc_apt_1',
+                        type: 'mcq',
+                        question: 'CDC Aptitude: What is 25% of 200?',
+                        options: [
+                            { value: 'a', text: '25' },
+                            { value: 'b', text: '50' },
+                            { value: 'c', text: '75' },
+                            { value: 'd', text: '100' }
+                        ],
+                        correctAnswer: 'b',
+                        marks: 2,
+                        assignedBy: 'CDC Aptitude Team',
+                        assignmentDate: new Date().toISOString()
+                    },
+                    {
+                        id: 'cdc_apt_2',
+                        type: 'written',
+                        question: 'CDC Aptitude: Explain the concept of compound interest.',
+                        maxLength: 250,
+                        marks: 5,
+                        assignedBy: 'CDC Aptitude Team',
+                        assignmentDate: new Date().toISOString()
+                    }
+                ],
+                coding_test: [
+                    {
+                        id: 'cdc_code_1',
+                        type: 'coding',
+                        question: 'CDC Coding: Write a function to find the factorial of a number.',
+                        language: 'javascript',
+                        marks: 10,
+                        assignedBy: 'CDC Technical Team',
+                        assignmentDate: new Date().toISOString()
+                    }
+                ],
+                technical_quiz: [
+                    {
+                        id: 'cdc_tech_1',
+                        type: 'mcq',
+                        question: 'CDC Technical: Which protocol is used for secure web browsing?',
+                        options: [
+                            { value: 'a', text: 'HTTP' },
+                            { value: 'b', text: 'FTP' },
+                            { value: 'c', text: 'HTTPS' },
+                            { value: 'd', text: 'SMTP' }
+                        ],
+                        correctAnswer: 'c',
+                        marks: 3,
+                        assignedBy: 'CDC Technical Team',
+                        assignmentDate: new Date().toISOString()
+                    },
+                    {
+                        id: 'cdc_tech_2',
+                        type: 'mcq',
+                        question: 'CDC Technical: What does SQL stand for?',
+                        options: [
+                            { value: 'a', text: 'Structured Query Language' },
+                            { value: 'b', text: 'Simple Question Language' },
+                            { value: 'c', text: 'Standard Query Logic' },
+                            { value: 'd', text: 'System Query Language' }
+                        ],
+                        correctAnswer: 'a',
+                        marks: 3,
+                        assignedBy: 'CDC Technical Team',
+                        assignmentDate: new Date().toISOString()
+                    }
+                ]
+            };
+            
+            return questions[type] || questions.aptitude_assessment;
+        }
+        
+        function simulateUserProgress(taskId) {
+            // Simulate user answering some questions
+            const userId = 'test_user_123';
+            const progressData = {
+                assessmentId: 'ASSESS_TEST_001',
+                taskId: taskId,
+                userId: userId,
+                startTime: Date.now() - (15 * 60 * 1000), // Started 15 minutes ago
+                duration: 30,
+                remainingSeconds: 900, // 15 minutes remaining
+                answers: {
+                    'cdc_apt_1': 'b', // Answered first question
+                    // Second question not answered yet
+                },
+                answeredCount: 1,
+                totalQuestions: 2,
+                lastSaved: Date.now()
+            };
+            
+            localStorage.setItem(`assessment_${taskId}_${userId}`, JSON.stringify(progressData));
+            
+            showResult('✅ Simulated user progress saved (1/2 questions answered, 15 min remaining)', 'success');
+        }
+        
+        function testResumeScenario() {
+            const taskId = document.getElementById('taskId').value || 'cdc_assignment_001';
+            const userId = 'test_user_123';
+            
+            // Check if there's existing progress
+            const progressKey = `assessment_${taskId}_${userId}`;
+            const savedProgress = localStorage.getItem(progressKey);
+            
+            if (savedProgress) {
+                const progress = JSON.parse(savedProgress);
+                const timeRemaining = Math.floor(progress.remainingSeconds / 60);
+                const seconds = progress.remainingSeconds % 60;
+                
+                showResult(
+                    `🔄 Resume scenario: User has existing assessment\n` +
+                    `• Time remaining: ${timeRemaining}:${seconds.toString().padStart(2, '0')}\n` +
+                    `• Questions answered: ${progress.answeredCount}/${progress.totalQuestions}\n` +
+                    `• When user clicks "Start Assignment", they will be asked to resume.`,
+                    'warning'
+                );
+            } else {
+                showResult('No existing assessment found. Simulate CDC assignment first.', 'error');
+            }
+        }
+        
+        function clearTestData() {
+            const taskId = document.getElementById('taskId').value || 'cdc_assignment_001';
+            const userId = 'test_user_123';
+            
+            // Clear CDC questions
+            localStorage.removeItem(`cdc_assigned_questions_${taskId}`);
+            
+            // Clear user progress
+            localStorage.removeItem(`assessment_${taskId}_${userId}`);
+            
+            showResult('🗑️ All test data cleared for this task.', 'success');
+        }
+    </script>
+</body>
+</html>

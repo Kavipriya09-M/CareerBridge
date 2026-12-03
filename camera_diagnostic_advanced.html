@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerBridge Camera Diagnostic - Advanced</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f7f3 0%, #e0f0e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #163d2d;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(13, 139, 85, 0.1);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #0d8b55 0%, #087044 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .content {
+            padding: 40px;
+        }
+        .diagnostic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .diagnostic-card {
+            background: #f8fbf9;
+            border: 2px solid #dfebe4;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+        .diagnostic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(13, 139, 85, 0.1);
+            border-color: #0d8b55;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: #0d8b55;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        .card-title {
+            font-size: 20px;
+            color: #163d2d;
+        }
+        .test-button {
+            background: #0d8b55;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+        .test-button:hover {
+            background: #087044;
+        }
+        .test-button:disabled {
+            background: #a6d5b9;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; display: block; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; display: block; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; display: block; }
+        .camera-preview-area {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 30px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        .camera-placeholder {
+            color: white;
+            font-size: 18px;
+            padding: 40px;
+        }
+        video {
+            width: 100%;
+            max-width: 640px;
+            height: 480px;
+            border-radius: 10px;
+            object-fit: cover;
+            display: none;
+        }
+        .troubleshooting {
+            background: #fff8e6;
+            border: 2px solid #ffeaa7;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        .troubleshooting h3 {
+            color: #c58613;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .steps {
+            counter-reset: step-counter;
+        }
+        .step {
+            margin-bottom: 20px;
+            padding-left: 40px;
+            position: relative;
+        }
+        .step:before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            background: #c58613;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .log-area {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        .log-timestamp {
+            color: #6c757d;
+            margin-right: 10px;
+        }
+        .browser-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .browser-item {
+            background: white;
+            border: 2px solid #dfebe4;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .browser-item:hover {
+            border-color: #0d8b55;
+            transform: translateY(-2px);
+        }
+        .browser-item.selected {
+            border-color: #0d8b55;
+            background: #f0faf4;
+        }
+        .browser-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .quick-fixes {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .quick-fix {
+            background: #0d8b55;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .quick-fix:hover {
+            background: #087044;
+        }
+        .permission-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .permission-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .grant-btn { background: #28a745; color: white; }
+        .deny-btn { background: #dc3545; color: white; }
+        .reset-btn { background: #ffc107; color: #856404; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎥 CareerBridge Advanced Camera Diagnostic</h1>
+            <p class="subtitle">Comprehensive camera testing and troubleshooting for assessment system</p>
+            <div class="status-indicator" id="overallStatus">Initializing...</div>
+        </header>
+        
+        <div class="content">
+            <div class="diagnostic-grid">
+                <div class="diagnostic-card">
+                    <div class="card-header">
+                        <div class="card-icon">🌐</div>
+                        <h2 class="card-title">Browser Compatibility</h2>
+                    </div>
+                    <p>Check if your browser supports camera access and if you're on a secure context.</p>
+                    <button class="test-button" onclick="testBrowserCompatibility()">Test Compatibility</button>
+                    <div id="browserResult" class="result"></div>
+                </div>
+                
+                <div class="diagnostic-card">
+                    <div class="card-header">
+                        <div class="card-icon">🔒</div>
+                        <h2 class="card-title">Camera Permissions</h2>
+                    </div>
+                    <p>Check current camera permission status and test permission requests.</p>
+                    <button class="test-button" onclick="testPermissions()">Check Permissions</button>
+                    <div id="permissionResult" class="result"></div>
+                    <div class="permission-buttons">
+                        <button class="permission-btn grant-btn" onclick="simulateGrantPermission()">Simulate Grant</button>
+                        <button class="permission-btn deny-btn" onclick="simulateDenyPermission()">Simulate Deny</button>
+                        <button class="permission-btn reset-btn" onclick="resetPermission()">Reset Permission</button>
+                    </div>
+                </div>
+                
+                <div class="diagnostic-card">
+                    <div class="card-header">
+                        <div class="card-icon">📷</div>
+                        <h2 class="card-title">Camera Hardware</h2>
+                    </div>
+                    <p>Detect available cameras and test hardware connectivity.</p>
+                    <button class="test-button" onclick="testCameraHardware()">Detect Cameras</button>
+                    <div id="hardwareResult" class="result"></div>
+                </div>
+                
+                <div class="diagnostic-card">
+                    <div class="card-header">
+                        <div class="card-icon">⚙️</div>
+                        <h2 class="card-title">System Settings</h2>
+                    </div>
+                    <p>Check system camera settings and provide troubleshooting steps.</p>
+                    <button class="test-button" onclick="testSystemSettings()">Check Settings</button>
+                    <div id="systemResult" class="result"></div>
+                </div>
+                
+                <div class="camera-preview-area">
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📹</div>
+                        <p>Camera preview will appear here when activated</p>
+                        <p style="font-size: 14px; opacity: 0.7; margin-top: 10px;">Click "Test Camera" below to start</p>
+                    </div>
+                    <video id="cameraVideo" autoplay muted playsinline></video>
+                </div>
+                
+                <div class="diagnostic-card">
+                    <div class="card-header">
+                        <div class="card-icon">🧪</div>
+                        <h2 class="card-title">Simple Camera Test</h2>
+                    </div>
+                    <p>Basic camera access test with minimal constraints (most compatible).</p>
+                    <button class="test-button" onclick="testSimpleCamera()">Test Simple Camera</button>
+                    <div id="simpleResult" class="result"></div>
+                </div>
+                
+                <div class="diagnostic-card">
+                    <div class="card-header">
+                        <div class="card-icon">🎯</div>
+                        <h2 class="card-title">CareerBridge Test</h2>
+                    </div>
+                    <p>Test with CareerBridge's specific camera constraints (640x480, user facing).</p>
+                    <button class="test-button" onclick="testCareerBridgeCamera()">Test CareerBridge Camera</button>
+                    <div id="careerBridgeResult" class="result"></div>
+                </div>
+            </div>
+            
+            <div class="troubleshooting">
+                <h3><span>🔧</span> Browser-Specific Troubleshooting</h3>
+                <div class="browser-grid">
+                    <div class="browser-item" onclick="showBrowserSteps('chrome')">
+                        <div class="browser-icon">🟢</div>
+                        <strong>Chrome</strong>
+                    </div>
+                    <div class="browser-item" onclick="showBrowserSteps('edge')">
+                        <div class="browser-icon">🔵</div>
+                        <strong>Edge</strong>
+                    </div>
+                    <div class="browser-item" onclick="showBrowserSteps('firefox')">
+                        <div class="browser-icon">🟠</div>
+                        <strong>Firefox</strong>
+                    </div>
+                    <div class="browser-item" onclick="showBrowserSteps('safari')">
+                        <div class="browser-icon">🔵</div>
+                        <strong>Safari</strong>
+                    </div>
+                </div>
+                
+                <div id="browserSteps" class="steps" style="display: none; margin-top: 20px;">
+                    <!-- Steps will be inserted here -->
+                </div>
+                
+                <div class="quick-fixes">
+                    <button class="quick-fix" onclick="clearSiteData()">🧹 Clear Site Data</button>
+                    <button class="quick-fix" onclick="restartBrowser()">🔄 Restart Browser</button>
+                    <button class="quick-fix" onclick="checkCameraInUse()">📱 Check Camera Usage</button>
+                    <button class="quick-fix" onclick="testAlternativeURL()">🌐 Test Alternative URL</button>
+                </div>
+            </div>
+            
+            <div class="log-area" id="logArea">
+                <div class="log-entry"><span class="log-timestamp">[00:00:00]</span> Diagnostic tool initialized</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let mediaStream = null;
+        let currentBrowser = detectBrowser();
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logArea = document.getElementById('logArea');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            
+            let color = '#6c757d';
+            if (type === 'error') color = '#dc3545';
+            if (type === 'success') color = '#28a745';
+            if (type === 'warning') color = '#ffc107';
+            
+            entry.innerHTML = `
+                <span class="log-timestamp">[${timestamp}]</span>
+                <span style="color: ${color}">${message}</span>
+            `;
+            
+            logArea.appendChild(entry);
+            logArea.scrollTop = logArea.scrollHeight;
+            console.log(`[CameraDiagnostic] ${message}`);
+        }
+        
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('overallStatus');
+            statusEl.textContent = message;
+            statusEl.style.background = type === 'success' ? 'rgba(40, 167, 69, 0.2)' :
+                                      type === 'error' ? 'rgba(220, 53, 69, 0.2)' :
+                                      type === 'warning' ? 'rgba(255, 193, 7, 0.2)' :
+                                      'rgba(255, 255, 255, 0.2)';
+            statusEl.style.color = type === 'success' ? '#28a745' :
+                                 type === 'error' ? '#dc3545' :
+                                 type === 'warning' ? '#856404' : 'white';
+        }
+        
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `result ${type}`;
+            element.style.display = 'block';
+            log(message, type);
+        }
+        
+        function detectBrowser() {
+            const ua = navigator.userAgent.toLowerCase();
+            if (ua.includes('chrome') && !ua.includes('edg')) return 'chrome';
+            if (ua.includes('edg')) return 'edge';
+            if (ua.includes('firefox')) return 'firefox';
+            if (ua.includes('safari') && !ua.includes('chrome')) return 'safari';
+            return 'unknown';
+        }
+        
+        async function testBrowserCompatibility() {
+            showResult('browserResult', 'Testing browser compatibility...', 'info');
+            
+            const compatibility = {
+                hasMediaDevices: !!navigator.mediaDevices,
+                hasGetUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                isSecureContext: window.isSecureContext,
+                browser: detectBrowser(),
+                userAgent: navigator.userAgent.substring(0, 100) + '...'
+            };
+            
+            let allGood = true;
+            let messages = [];
+            
+            if (!compatibility.hasMediaDevices) {
+                messages.push('❌ MediaDevices API not available');
+                allGood = false;
+            } else {
+                messages.push('✅ MediaDevices API available');
+            }
+            
+            if (!compatibility.hasGetUserMedia) {
+                messages.push('❌ getUserMedia not supported');
+                allGood = false;
+            } else {
+                messages.push('✅ getUserMedia supported');
+            }
+            
+            if (!compatibility.isSecureContext) {
+                messages.push('❌ Not secure context (needs HTTPS/localhost)');
+                allGood = false;
+            } else {
+                messages.push('✅ Secure context (localhost is secure)');
+            }
+            
+            messages.push(`🌐 Browser: ${compatibility.browser}`);
+            
+            const result = messages.join('\n');
+            const type = allGood ? 'success' : 'error';
+            showResult('browserResult', result, type);
+            
+            if (!allGood) {
+                updateStatus('Browser compatibility issues detected', 'error');
+            } else {
+                updateStatus('Browser compatibility OK', 'success');
+            }
+            
+            return allGood;
+        }
+        
+        async function testPermissions() {
+            showResult('permissionResult', 'Checking camera permissions...', 'info');
+            
+            try {
+                if (!navigator.permissions || !navigator.permissions.query) {
+                    showResult('permissionResult', '⚠️ Permission API not supported in this browser', 'warning');
+                    return;
+                }
+                
+                const permissionStatus = await navigator.permissions.query({ name: 'camera' });
+                let message = '';
+                let type = 'info';
+                
+                switch(permissionStatus.state) {
+                    case 'granted':
+                        message = '✅ Camera permission already granted';
+                        type = 'success';
+                        updateStatus('Camera permission granted', 'success');
+                        break;
+                    case 'prompt':
+                        message = '🔄 Camera permission will be requested when needed';
+                        type = 'warning';
+                        updateStatus('Camera permission pending', 'warning');
+                        break;
+                    case 'denied':
+                        message = '❌ Camera permission denied. You need to allow camera access in browser settings.';
+                        type = 'error';
+                        updateStatus('Camera permission denied', 'error');
+                        break;
+                }
+                
+                showResult('permissionResult', message, type);
+                
+            } catch (error) {
+                showResult('permissionResult', `⚠️ Permission check error: ${error.message}`, 'warning');
+            }
+        }
+        
+        async function testCameraHardware() {
+            showResult('hardwareResult', 'Detecting camera hardware...', 'info');
+            
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+                    showResult('hardwareResult', '❌ Cannot enumerate devices in this browser', 'error');
+                    return;
+                }
+                
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                
+                if (videoDevices.length === 0) {
+                    showResult('hardwareResult', '❌ No camera devices found. Check if camera is connected.', 'error');
+                    updateStatus('No cameras detected', 'error');
+                    return;
+                }
+                
+                let message = `✅ Found ${videoDevices.length} camera(s):\n`;
+                videoDevices.forEach((device, index) => {
+                    const label = device.label || `Camera ${index + 1} (unlabeled)`;
+                    message += `  ${index + 1}. ${label}\n`;
+                });
+                
+                showResult('hardwareResult', message, 'success');
+                updateStatus(`${videoDevices.length} camera(s) detected`, 'success');
+                
+            } catch (error) {
+                showResult('hardwareResult', `❌ Hardware detection failed: ${error.message}`, 'error');
+                updateStatus('Camera detection failed', 'error');
+            }
+        }
+        
+        async function testSystemSettings() {
+            showResult('systemResult', 'Checking system settings...', 'info');
+            
+            const checks = [
+                { name: 'Operating System', value: navigator.platform, ok: true },
+                { name: 'Screen Resolution', value: `${screen.width}x${screen.height}`, ok: true },
+                { name: 'Browser Language', value: navigator.language, ok: true },
+                { name: 'Online Status', value: navigator.onLine ? 'Online' : 'Offline', ok: navigator.onLine },
+                { name: 'LocalStorage', value: localStorage ? 'Available' : 'Not Available', ok: !!localStorage }
+            ];
+            
+            let message = 'System Information:\n';
+            let allOk = true;
+            
+            checks.forEach(check => {
+                const status = check.ok ? '✅' : '⚠️';
+                message += `${status} ${check.name}: ${check.value}\n`;
+                if (!check.ok) allOk = false;
+            });
+            
+            // Check if running on localhost
+            const isLocalhost = window.location.hostname === 'localhost' || 
+                              window.location.hostname === '127.0.0.1';
+            message += `${isLocalhost ? '✅' : '⚠️'} Host: ${window.location.hostname} ${isLocalhost ? '(localhost - secure)' : '(may need HTTPS)'}\n`;
+            
+            const type = allOk ? 'success' : 'warning';
+            showResult('systemResult', message, type);
+        }
+        
+        async function testSimpleCamera() {
+            const video = document.getElementById('cameraVideo');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            
+            showResult('simpleResult', 'Testing camera with simple constraints...', 'info');
+            
+            // Clean up existing stream
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+                
+                mediaStream = stream;
+                video.srcObject = stream;
+                video.style.display = 'block';
+                placeholder.style.display = 'none';
+                
+                // Wait for video to be ready
+                await new Promise((resolve) => {
+                    if (video.readyState >= 2) {
+                        resolve();
+                    } else {
+                        video.onloadedmetadata = resolve;
+                        video.oncanplay = resolve;
+                        setTimeout(resolve, 1000);
+                    }
+                });
+                
+                const videoTrack = stream.getVideoTracks()[0];
+                if (videoTrack) {
+                    const settings = videoTrack.getSettings();
+                    const message = `✅ Simple camera test successful!\nResolution: ${settings.width}x${settings.height}\nFrame rate: ${settings.frameRate || 'unknown'} fps`;
+                    showResult('simpleResult', message, 'success');
+                    updateStatus('Simple camera test passed', 'success');
+                }
+                
+            } catch (error) {
+                video.style.display = 'none';
+                placeholder.style.display = 'block';
+                
+                let message = `❌ Simple camera test failed: ${error.name}\n`;
+                message += `Error: ${error.message}\n\n`;
+                
+                switch(error.name) {
+                    case 'NotAllowedError':
+                        message += '🔧 Fix: Click camera icon in address bar → "Always allow" → Refresh page';
+                        break;
+                    case 'NotFoundError':
+                        message += '🔧 Fix: Check if camera is connected and enabled in Device Manager';
+                        break;
+                    case 'NotReadableError':
+                        message += '🔧 Fix: Close other apps using camera (Zoom, Teams, etc.)';
+                        break;
+                    case 'OverconstrainedError':
+                        message += '🔧 Fix: Camera constraints cannot be met. Trying fallback...';
+                        break;
+                }
+                
+                showResult('simpleResult', message, 'error');
+                updateStatus(`Camera error: ${error.name}`, 'error');
+            }
+        }
+        
+        async function testCareerBridgeCamera() {
+            showResult('careerBridgeResult', 'Testing CareerBridge camera constraints...', 'info');
+            
+            // Clean up existing stream
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            
+            const constraintSets = [
+                { 
+                    video: { 
+                        width: { ideal: 640, min: 320, max: 1280 },
+                        height: { ideal: 480, min: 240, max: 720 },
+                        facingMode: 'user',
+                        frameRate: { ideal: 30 }
+                    },
+                    audio: false
+                },
+                { video: { facingMode: 'user' }, audio: false },
+                { video: true, audio: false }
+            ];
+            
+            let stream = null;
+            let successfulConstraints = null;
+            
+            for (const constraints of constraintSets) {
+                try {
+                    log(`Trying constraints: ${JSON.stringify(constraints)}`);
+                    stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    successfulConstraints = constraints;
+                    break;
+                } catch (error) {
+                    log(`Failed with constraints: ${error.name}`, 'error');
+                    continue;
+                }
+            }
+            
+            if (!stream) {
+                showResult('careerBridgeResult', '❌ All CareerBridge constraint sets failed', 'error');
+                updateStatus('CareerBridge camera test failed', 'error');
+                return;
+            }
+            
+            mediaStream = stream;
+            const video = document.getElementById('cameraVideo');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            
+            video.srcObject = stream;
+            video.style.display = 'block';
+            placeholder.style.display = 'none';
+            
+            const videoTrack = stream.getVideoTracks()[0];
+            if (videoTrack) {
+                const settings = videoTrack.getSettings();
+                const message = `✅ CareerBridge camera test successful!\nResolution: ${settings.width}x${settings.height}\nUsed constraints: ${JSON.stringify(successfulConstraints).substring(0, 100)}...`;
+                showResult('careerBridgeResult', message, 'success');
+                updateStatus('CareerBridge camera test passed', 'success');
+            }
+        }
+        
+        function simulateGrantPermission() {
+            log('Simulating grant permission (for testing purposes)');
+            showResult('permissionResult', '✅ Simulated: Camera permission granted\nNote: This is a simulation. Real permission still needs to be granted.', 'success');
+            updateStatus('Permission simulated as granted', 'warning');
+        }
+        
+        function simulateDenyPermission() {
+            log('Simulating deny permission (for testing purposes)');
+            showResult('permissionResult', '❌ Simulated: Camera permission denied\nNote: This is a simulation. Reset permission to test again.', 'error');
+            updateStatus('Permission simulated as denied', 'warning');
+        }
+        
+        function resetPermission() {
+            log('Attempting to reset camera permission...');
+            // Note: In Chrome/Edge, you can clear site data to reset permissions
+            showResult('permissionResult', '🔄 To reset camera permission:\n1. Click the lock/camera icon in address bar\n2. Clear site data/cookies for localhost:5000\n3. Refresh the page', 'warning');
+        }
+        
+        function showBrowserSteps(browser) {
+            const stepsContainer = document.getElementById('browserSteps');
+            let steps = '';
+            
+            // Update selected browser
+            document.querySelectorAll('.browser-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            switch(browser) {
+                case 'chrome':
+                    steps = `
+                        <div class="step">
+                            <strong>Click the lock icon (🔒) in the address bar</strong>
+                            <p>Look for the lock icon to the left of the URL</p>
+                        </div>
+                        <div class="step">
+                            <strong>Select "Site settings"</strong>
+                            <p>Scroll down to find camera settings</p>
+                        </div>
+                        <div class="step">
+                            <strong>Find "Camera" option</strong>
+                            <p>Change from "Ask (default)" to "Allow"</p>
+                        </div>
+                        <div class="step">
+                            <strong>Refresh the page</strong>
+                            <p>Close settings and refresh the CareerBridge page</p>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'edge':
+                    steps = `
+                        <div class="step">
+                            <strong>Click the lock or camera icon in address bar</strong>
+                            <p>Edge shows a camera icon when camera is requested</p>
+                        </div>
+                        <div class="step">
+                            <strong>Select "Always allow on this site"</strong>
+                            <p>Choose the option to always allow camera access</p>
+                        </div>
+                        <div class="step">
+                            <strong>If no icon appears:</strong>
+                            <p>Go to edge://settings/content/camera</p>
+                        </div>
+                        <div class="step">
+                            <strong>Find localhost:5000</strong>
+                            <p>Set it to "Allow" and refresh the page</p>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'firefox':
+                    steps = `
+                        <div class="step">
+                            <strong>Click the camera icon in address bar</strong>
+                            <p>Firefox shows a camera icon when requesting access</p>
+                        </div>
+                        <div class="step">
+                            <strong>Select "Allow" for camera</strong>
+                            <p>Check "Remember this decision" if available</p>
+                        </div>
+                        <div class="step">
+                            <strong>If camera icon doesn't appear:</strong>
+                            <p>Go to about:preferences#privacy</p>
+                        </div>
+                        <div class="step">
+                            <strong>Scroll to "Permissions" → "Camera"</strong>
+                            <p>Manage exceptions and add localhost:5000 as "Allow"</p>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'safari':
+                    steps = `
+                        <div class="step">
+                            <strong>Safari automatically asks for permission</strong>
+                            <p>Look for the permission dialog when camera is accessed</p>
+                        </div>
+                        <div class="step">
+                            <strong>Click "Allow" when prompted</strong>
+                            <p>Safari remembers this decision for the site</p>
+                        </div>
+                        <div class="step">
+                            <strong>To reset permissions:</strong>
+                            <p>Safari → Preferences → Websites → Camera</p>
+                        </div>
+                        <div class="step">
+                            <strong>Find localhost:5000</strong>
+                            <p>Set to "Allow" or remove and refresh</p>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            stepsContainer.innerHTML = steps;
+            stepsContainer.style.display = 'block';
+        }
+        
+        function clearSiteData() {
+            log('Clearing site data can help reset camera permissions');
+            showResult('permissionResult', 
+                '🧹 To clear site data:\n' +
+                '1. Open browser settings\n' +
+                '2. Privacy & security → Clear browsing data\n' +
+                '3. Select "Cookies and other site data"\n' +
+                '4. Clear data for localhost:5000\n' +
+                '5. Refresh the page and try camera again',
+                'warning'
+            );
+        }
+        
+        function restartBrowser() {
+            log('Suggesting browser restart');
+            showResult('systemResult',
+                '🔄 Restarting browser can help:\n' +
+                '1. Close all browser windows completely\n' +
+                '2. Reopen browser\n' +
+                '3. Navigate to http://localhost:5000\n' +
+                '4. Try camera test again\n\n' +
+                'This clears any camera locks from previous sessions.',
+                'info'
+            );
+        }
+        
+        function checkCameraInUse() {
+            log('Checking for camera usage by other apps');
+            showResult('hardwareResult',
+                '📱 Camera may be in use by:\n' +
+                '• Zoom, Microsoft Teams, Skype\n' +
+                '• Discord, Google Meet\n' +
+                '• Camera app, Photo Booth\n' +
+                '• Screen recording software\n\n' +
+                'Close all these applications and try again.',
+                'warning'
+            );
+        }
+        
+        function testAlternativeURL() {
+            log('Testing alternative URL access');
+            const currentURL = window.location.href;
+            const isLocalhost = currentURL.includes('localhost');
+            
+            let message = '🌐 Alternative URL testing:\n';
+            
+            if (isLocalhost) {
+                message += '✅ Currently on localhost (secure context)\n';
+                message += 'Try: http://localhost:5000/student/student-assessment.html\n';
+                message += 'Or: http://127.0.0.1:5000/student/student-assessment.html';
+            } else {
+                message += '⚠️ Not on localhost. Camera may require HTTPS.\n';
+                message += 'Try accessing via localhost instead.';
+            }
+            
+            showResult('systemResult', message, isLocalhost ? 'success' : 'warning');
+        }
+        
+        // Initialize
+        window.onload = async () => {
+            log('Advanced Camera Diagnostic initialized');
+            updateStatus('Ready for testing', 'info');
+            
+            // Run basic compatibility check
+            await testBrowserCompatibility();
+            await testPermissions();
+            await testCameraHardware();
+            await testSystemSettings();
+            
+            // Show browser-specific steps for current browser
+            const browserItems = document.querySelectorAll('.browser-item');
+            browserItems.forEach(item => {
+                if (item.textContent.toLowerCase().includes(currentBrowser)) {
+                    item.click();
+                }
+            });
+        };
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

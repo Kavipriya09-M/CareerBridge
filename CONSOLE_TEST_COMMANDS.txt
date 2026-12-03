@@ -1,0 +1,114 @@
+=== BROWSER CONSOLE TEST COMMANDS ===
+
+Paste these commands in the browser console (F12 → Console tab) to diagnose issues:
+
+--- Test 1: Check if function exists ---
+console.log('checkCamera function exists?', typeof window.checkCamera);
+// EXPECTED: "checkCamera function exists? function"
+// IF "undefined": Script not loaded or function not exposed
+
+
+--- Test 2: Check if video elements exist ---
+console.log('cameraCheckPreview:', document.getElementById('cameraCheckPreview'));
+console.log('cameraCheckStatus:', document.getElementById('cameraCheckStatus'));
+console.log('checkCameraBtn:', document.getElementById('checkCameraBtn'));
+// EXPECTED: Each should show an HTMLElement, not null
+// IF null: HTML element ID is wrong or doesn't exist
+
+
+--- Test 3: Manually call checkCamera ---
+window.checkCamera();
+// EXPECTED: Should trigger the camera check flow
+// Watch console for logs starting with "CHECK CAMERA BUTTON CLICKED"
+
+
+--- Test 4: Check getUserMedia availability ---
+console.log('getUserMedia available?', !!navigator.mediaDevices?.getUserMedia);
+// EXPECTED: true
+// IF false: Browser doesn't support camera access or page not on HTTPS/localhost
+
+
+--- Test 5: List all window functions ---
+Object.keys(window).filter(k => k.includes('camera') || k.includes('Camera') || k.includes('check')).forEach(k => console.log(k, typeof window[k]));
+// Shows all window properties with "camera" or "check" in the name
+
+
+--- Test 6: Direct getUserMedia test ---
+navigator.mediaDevices.getUserMedia({video:true})
+  .then(stream => {
+    console.log('✅ Camera access works!', stream.active);
+    stream.getTracks().forEach(t => t.stop());
+  })
+  .catch(err => console.error('❌ Camera error:', err.message));
+// EXPECTED: "Camera access works! true"
+// IF error: Shows the exact getUserMedia error
+
+
+--- Test 7: Check if button onclick is set ---
+const btn = document.getElementById('checkCameraBtn');
+console.log('Button onclick:', btn?.onclick);
+console.log('Button getAttribute onclick:', btn?.getAttribute('onclick'));
+// EXPECTED: Should show "checkCamera()" or a function
+// Helps verify the HTML onclick attribute is present
+
+
+--- Test 8: Force camera test with logging ---
+(async function() {
+  console.log('=== MANUAL CAMERA TEST ===');
+  try {
+    console.log('1. Requesting camera...');
+    const stream = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+    console.log('2. Stream received:', stream.active);
+    
+    const video = document.createElement('video');
+    video.style.cssText = 'position:fixed;top:10px;right:10px;width:320px;height:240px;border:3px solid lime;z-index:99999;';
+    video.autoplay = true;
+    video.muted = true;
+    video.srcObject = stream;
+    document.body.appendChild(video);
+    
+    await video.play();
+    console.log('3. ✅ Video playing! Check top-right corner of screen.');
+    console.log('4. To stop: run stopTestVideo()');
+    
+    window.stopTestVideo = () => {
+      stream.getTracks().forEach(t => t.stop());
+      video.remove();
+      console.log('Test video stopped and removed');
+    };
+    
+  } catch (error) {
+    console.error('❌ Test failed:', error.message);
+  }
+})();
+// Creates a test video in top-right corner
+// IF you see your camera: getUserMedia works
+// IF black or error: Camera/permission issue
+
+
+--- Test 9: Check for JavaScript errors ---
+console.log('=== Checking for script errors ===');
+console.log('Total scripts loaded:', document.scripts.length);
+Array.from(document.scripts).forEach(s => console.log('-', s.src || '(inline)'));
+// Lists all scripts loaded on the page
+// Verify assessment_fixed.js is in the list
+
+
+--- Test 10: Check API_URL ---
+console.log('API_URL:', typeof API_URL !== 'undefined' ? API_URL : 'UNDEFINED');
+// EXPECTED: "API_URL: http://localhost:5000"
+// IF undefined: script.js not loaded or API_URL not set
+
+=== END OF TEST COMMANDS ===
+
+USAGE:
+1. Open http://localhost:5000/student/student-assessment.html?taskId=TEST123
+2. Press F12 to open Developer Tools
+3. Go to Console tab
+4. Copy and paste any test above
+5. Press Enter
+6. Report the output
+
+TIP: Run Test 1 first to check if the function exists
+TIP: Run Test 6 to verify browser camera works at all
+TIP: Run Test 8 for a complete manual camera test with visual confirmation
